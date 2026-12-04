@@ -79,7 +79,9 @@ Details are in the app under *Settings → How RingSpot works* and in [SPEC.md](
 
 ## Battery
 
-- No background service, no foreground notification, no wake locks, no polling.
+- No background service, no foreground notification, no wake locks, no polling. One exception:
+  while a rule's Wi-Fi is connected but has no internet (car, printer), a job checks about every
+  15 minutes whether that Wi-Fi is still there, since Android reports nothing when it goes away.
 - No location requests of its own in the background. Places use the system's geofencing, which
   Android runs anyway.
 - Time windows use approximate alarms, so Android can batch them with other work.
@@ -155,7 +157,8 @@ addresses, Bluetooth addresses and coordinates. CI runs it as well.
 ## Limitations
 
 - Wi-Fi loss is only noticed through mobile data. Without mobile data, RingSpot notices it at the
-  next other event (place, Bluetooth, time window) or when you open the app.
+  next other event (place, Bluetooth, time window) or when you open the app. Leaving a Wi-Fi
+  without internet is noticed up to about 15 minutes late.
 - Time windows are approximate: Android may deliver the alarm a few minutes late.
 - If Android restricts the app's battery use, events can arrive late or not at all. RingSpot warns
   about it and marks switches that were caught up.

@@ -52,22 +52,27 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         setContent {
             RingSpotTheme {
-                // "main", "settings", "how" (below settings), "new" or "edit:<rule id>"
+                // "main", "settings", "how" (below settings), "new#<n>" or "edit:<rule id>#<n>".
+                // <n> makes every editor visit unique, so two editors never share saved state.
                 var screen by rememberSaveable { mutableStateOf("main") }
                 // Seekable, so the predictive back gesture can play the way back with the finger.
                 val nav = remember { SeekableTransitionState(screen) }
                 val scope = rememberCoroutineScope()
                 // Keeps scroll position and expanded sections of a page while another one is shown.
                 val saved = rememberSaveableStateHolder()
-                LaunchedEffect(screen) {
-                    nav.animateTo(screen)
-                    if (screen == "main") saved.removeState("editor")
+                // Leaving an editor drops its state at once (also while it still fades out), so it is
+                // never restored later and no state is left behind.
+                fun go(to: String) {
+                    val from = screen
+                    screen = to
+                    if (isEditor(from)) saved.removeState(from)
                 }
+                LaunchedEffect(screen) { nav.animateTo(screen) }
                 PredictiveBackHandler(enabled = screen != "main") { progress ->
                     val parent = parentScreen(screen)
                     try {
                         progress.collect { e -> nav.seekTo(e.progress, targetState = parent) }
-                        screen = parent
+                        go(parent)
                     } catch (e: CancellationException) {
                         // Gesture cancelled: glide back to the page that stays open.
                         scope.launch { nav.animateTo(nav.currentState) }
@@ -80,23 +85,23 @@ class MainActivity : ComponentActivity() {
                     ) { s ->
                         CompositionLocalProvider(LocalSharedScope provides this@SharedTransitionLayout, LocalNavScope provides this) {
                             // Editor pages start fresh each time; only the list and settings keep their state.
-                            saved.SaveableStateProvider(if (s.startsWith("edit:") || s == "new") "editor" else s) {
+                            saved.SaveableStateProvider(s) {
                                 when {
                                     s == "main" -> MainScreen(
                                         tick = refresh.intValue, // read here, so only the visible page recomposes
                                         onRefresh = { refresh.intValue++ },
-                                        onEdit = { id -> screen = if (id == null) "new" else "edit:$id" },
-                                        onSettings = { screen = "settings" },
+                                        onEdit = { id -> go(editorScreen(id)) },
+                                        onSettings = { go("settings") },
                                     )
                                     s == "settings" -> SettingsScreen(
                                         tick = refresh.intValue, // read here, so only the visible page recomposes
-                                        onBack = { screen = "main" },
-                                        onHowItWorks = { screen = "how" },
+                                        onBack = { go("main") },
+                                        onHowItWorks = { go("how") },
                                     )
-                                    s == "how" -> HowItWorksScreen(onBack = { screen = "settings" })
+                                    s == "how" -> HowItWorksScreen(onBack = { go("settings") })
                                     else -> EditScreen(
-                                        ruleId = s.removePrefix("edit:").takeIf { s != "new" },
-                                        onDone = { screen = "main" },
+                                        ruleId = editorRuleId(s),
+                                        onDone = { go("main") },
                                     )
                                 }
                             }

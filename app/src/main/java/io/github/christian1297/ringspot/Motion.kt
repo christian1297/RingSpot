@@ -69,6 +69,15 @@ fun Modifier.sharedContainer(key: String, shape: Shape, page: Boolean = false): 
     }
 }
 
+/** Editor visits carry a unique suffix: "new#<n>" or "edit:<rule id>#<n>" (see MainActivity). */
+fun editorScreen(ruleId: String?): String = (if (ruleId == null) "new" else "edit:$ruleId") + "#" + System.nanoTime()
+
+fun isEditor(screen: String) = screen.startsWith("new#") || screen.startsWith("edit:")
+
+/** The rule an editor screen edits, null for a new rule. */
+fun editorRuleId(screen: String): String? =
+    screen.takeIf { it.startsWith("edit:") }?.removePrefix("edit:")?.substringBeforeLast('#')
+
 /** Where back leads from [screen]. */
 fun parentScreen(screen: String): String = if (screen == "how") "settings" else "main"
 

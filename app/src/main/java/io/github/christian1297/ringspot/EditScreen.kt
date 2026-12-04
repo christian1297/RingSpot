@@ -98,6 +98,9 @@ fun EditScreen(ruleId: String?, onDone: () -> Unit) {
     val context = LocalContext.current
     val store = remember { Store(context) }
     val original = remember(ruleId) { store.rules.firstOrNull { it.id == ruleId } }
+    // One id per editor visit: a second tap on "Save" (the page still takes taps while it fades
+    // out) updates the same rule instead of adding a copy.
+    val newId = rememberSaveable { UUID.randomUUID().toString() }
 
     // Saveable, so unsaved changes survive rotation and the app being sent to the background.
     var name by rememberSaveable { mutableStateOf(original?.name ?: "") }
@@ -177,7 +180,7 @@ fun EditScreen(ruleId: String?, onDone: () -> Unit) {
             ssids.isEmpty() && fence == null && devices.isEmpty() && schedule == null -> message = msgPlace
             else -> {
                 val rule = Rule(
-                    id = original?.id ?: UUID.randomUUID().toString(),
+                    id = original?.id ?: newId,
                     name = name.trim(),
                     enabled = original?.enabled ?: true,
                     ssids = ssids.toList(),
@@ -189,7 +192,7 @@ fun EditScreen(ruleId: String?, onDone: () -> Unit) {
                     matchAll = matchAll && listOf(ssids.isNotEmpty(), fence != null, devices.isNotEmpty(), schedule != null).count { it } >= 2,
                 )
                 val rules = store.rules
-                store.rules = if (original == null) rules + rule else rules.map { if (it.id == rule.id) rule else it }
+                store.rules = if (original == null && rules.none { it.id == rule.id }) rules + rule else rules.map { if (it.id == rule.id) rule else it }
                 Arming.armAll(context)
                 onDone()
             }

@@ -14,6 +14,8 @@ class WifiReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         // Keep the chain going: the "Wi-Fi lost" job registers W+ again.
         Arming.scheduleWifiLostJob(context)
+        // The chain runs again, the re-check for a Wi-Fi without internet is not needed any more.
+        Arming.cancelWifiRecheck(context)
         val ssid = Device.currentSsid(context) ?: return // not readable: location off or permission missing
         Processor.handle(context, Event.WifiConnected(ssid))
     }
@@ -31,7 +33,23 @@ class WifiLostJob : JobService() {
             // registration that does not fire for it at once: only a Wi-Fi with internet triggers W+.
             Device.currentSsid(this)?.let { Processor.handle(this, Event.WifiConnected(it)) }
             Arming.armWifi(this, withInternetOnly = true)
+            // Leaving this Wi-Fi would go unnoticed now (SPEC 2.2): re-check, but only while it counts for a rule.
+            if (Arming.inRuleWifi(this)) Arming.scheduleWifiRecheck(this) else Arming.cancelWifiRecheck(this)
         }
+        return false
+    }
+
+    override fun onStopJob(params: JobParameters): Boolean = false
+}
+
+/** Re-check while a rule applies because of a Wi-Fi without internet (see [Arming.scheduleWifiRecheck]). */
+class WifiRecheckJob : JobService() {
+    override fun onStartJob(params: JobParameters): Boolean {
+        // Wi-Fi gone: W-, the chain is armed again and this job is cancelled.
+        Arming.recheckWifi(this)
+        // Only while it is still a Wi-Fi without internet: once the Wi-Fi is the default network,
+        // the normal chain (W+ / W-) covers it, even if this job ran just before W+ could cancel it.
+        if (Device.isOnWifi(this) && !Device.isDefaultWifi(this) && Arming.inRuleWifi(this)) Arming.scheduleWifiRecheck(this)
         return false
     }
 
@@ -79,6 +97,6 @@ class SystemReceiver : BroadcastReceiver() {
 class ScheduleReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         Arming.recheckWifi(context)
-        Arming.armSchedule(context)
+        Arming.armSchedule(context, fromAlarm = true)
     }
 }

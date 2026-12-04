@@ -141,8 +141,11 @@ sealed interface Event {
     /** No signal changed, but the rules did (saved, deleted, switched off, reordered, imported). */
     data object Reevaluate : Event
 
-    /** Time-based re-check of all schedules (alarm, app start, clock change). */
-    data class ScheduleCheck(val time: LocalDateTime) : Event
+    /**
+     * Time-based re-check of all schedules (alarm, app start, clock change, rules saved).
+     * [fromAlarm]: the window-edge alarm woke the app; only then can a change be late (SPEC 8.1).
+     */
+    data class ScheduleCheck(val time: LocalDateTime, val fromAlarm: Boolean = false) : Event
 }
 
 /** Current ringer situation. [mode] is null when the phone is silent. */

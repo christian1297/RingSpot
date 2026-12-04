@@ -30,6 +30,9 @@ import java.time.ZoneId
 object Arming {
     private const val TAG = "RingSpot"
     private const val JOB_WIFI_LOST = 1
+    private const val JOB_WIFI_RECHECK = 2
+    /** Re-check interval while a rule applies because of a Wi-Fi without internet (SPEC 2.2). */
+    private const val WIFI_RECHECK_MS = 15 * 60_000L
     private const val REQ_WIFI = 1
     private const val REQ_FENCE = 2
     private const val REQ_SCHEDULE = 3
@@ -58,6 +61,12 @@ object Arming {
         }
         if (rules.any { it.usesWifi }) {
             armWifi(context)
+            // After a restart without Wi-Fi, W+ does not fire and nothing would clear a remembered
+            // Wi-Fi. The W- job only runs on mobile data after a minute and checks the Wi-Fi itself,
+            // so a Wi-Fi that connects a little later is not taken for leaving.
+            if (atBoot && store.engineState.rules.values.any { it.inWifi } && !Device.isOnWifi(context)) {
+                scheduleWifiLostJob(context)
+            }
         } else {
             unregisterWifi(context)
             cancelWifiLostJob(context)
@@ -118,7 +127,7 @@ object Arming {
      * any of them (SPEC 2.5). Approximate on purpose: Android may deliver it a few minutes late
      * and bundle it with other wake-ups, which saves battery.
      */
-    fun armSchedule(context: Context) {
+    fun armSchedule(context: Context, fromAlarm: Boolean = false) {
         val store = Store(context)
         val am = context.getSystemService(AlarmManager::class.java)
         val schedules = store.rules.filter { it.enabled }.mapNotNull { it.schedule }
@@ -127,7 +136,7 @@ object Arming {
             return
         }
         val now = LocalDateTime.now()
-        Processor.handle(context, Event.ScheduleCheck(now))
+        Processor.handle(context, Event.ScheduleCheck(now, fromAlarm))
         val next = schedules.mapNotNull { it.nextChange(now) }.minOrNull()
         if (next == null) {
             am.cancel(scheduleIntent(context))
@@ -190,8 +199,34 @@ object Arming {
             .setRequiredNetworkType(JobInfo.NETWORK_TYPE_CELLULAR)
             // Short Wi-Fi drop-outs should not count as leaving.
             .setMinimumLatency(60_000)
+            // Not persisted on purpose: after a restart it could run before the Wi-Fi is back and end
+            // the rule for nothing. armAll(atBoot) plans it again with a fresh delay instead.
             .build()
         context.getSystemService(JobScheduler::class.java).schedule(job)
+    }
+
+    /**
+     * Gap of the chain: while the phone hangs on a Wi-Fi without internet, mobile data is already
+     * the default network, so the W- job cannot notice when that Wi-Fi goes away, and W+ only waits
+     * for a Wi-Fi with internet. Only while a remembered rule Wi-Fi is such a Wi-Fi, one job checks
+     * again every 15 minutes (approximate, the system may bundle it). Never otherwise.
+     * Not persisted: after a restart W+ fires at once on a connected Wi-Fi and the chain starts this
+     * job again if needed.
+     */
+    fun scheduleWifiRecheck(context: Context) {
+        val job = JobInfo.Builder(JOB_WIFI_RECHECK, ComponentName(context, WifiRecheckJob::class.java))
+            .setMinimumLatency(WIFI_RECHECK_MS)
+            .build()
+        context.getSystemService(JobScheduler::class.java).schedule(job)
+    }
+
+    fun cancelWifiRecheck(context: Context) =
+        context.getSystemService(JobScheduler::class.java).cancel(JOB_WIFI_RECHECK)
+
+    /** True while the stored state says a rule applies because of the Wi-Fi (see [scheduleWifiRecheck]). */
+    fun inRuleWifi(context: Context): Boolean {
+        val store = Store(context)
+        return store.automationEnabled && store.engineState.rules.values.any { it.inWifi }
     }
 
     /**
@@ -230,8 +265,12 @@ object Arming {
 
     const val BT_DEBOUNCE_MS = 60_000L
 
-    private fun cancelWifiLostJob(context: Context) =
-        context.getSystemService(JobScheduler::class.java).cancel(JOB_WIFI_LOST)
+    /** Cancels both Wi-Fi jobs: the W- job and the re-check for a Wi-Fi without internet. */
+    private fun cancelWifiLostJob(context: Context) {
+        val js = context.getSystemService(JobScheduler::class.java)
+        js.cancel(JOB_WIFI_LOST)
+        js.cancel(JOB_WIFI_RECHECK)
+    }
 
     private fun syncGeofences(context: Context, rules: List<Rule>) {
         val client = LocationServices.getGeofencingClient(context)

@@ -32,8 +32,8 @@ Arbeit → Vibration, Auto → Laut. Normale App-Rechte genügen: kein ADB, kein
 ### 1.3 Bewusst nicht
 - Keine Lautstärke-Stufen, kein Kalender, keine Karte.
 - „Nicht stören“ und Lautlos werden nie angefasst (4).
-- Kein Vordergrunddienst, keine Wake Locks, kein Polling, keine eigenen Standortabfragen im
-  Hintergrund, keine dauerhafte Benachrichtigung.
+- Kein Vordergrunddienst, keine Wake Locks, kein Polling (einzige Ausnahme: WLAN ohne Internet, 2.2),
+  keine eigenen Standortabfragen im Hintergrund, keine dauerhafte Benachrichtigung.
 - Keine Internet-Berechtigung, keine Telemetrie.
 - Keine persönlichen Daten (WLAN-Namen, Koordinaten, Ortsnamen, Geräte) im Code oder in Beispielen.
 - Kein Play Store; Installation per APK aus den GitHub-Releases.
@@ -81,14 +81,18 @@ Immer angemeldet (selten): Neustart, App-Update, Uhrzeit- und Zeitzonenwechsel (
 - WLAN-Namen werden exakt verglichen (nur Anführungszeichen und Leerraum am Rand zählen nicht).
 
 ### 2.2 WLAN weg (W−)
-Android meldet „WLAN getrennt“ nur an dauerhaft laufende Prozesse. Ersatz ohne Polling:
+Android meldet „WLAN getrennt“ nur an dauerhaft laufende Prozesse. Ersatz ohne Polling (Ausnahme siehe „WLAN ohne Internet“):
 - Nach W+ wartet **ein** Job mit der Bedingung „Standardnetz ist Mobilfunk“. Solange das WLAN hält,
   schläft er; das System prüft die Bedingung ohnehin. Mindestwartezeit 1 Minute, damit kurze Aussetzer
-  nicht zählen.
+  nicht zählen. Der Job übersteht keinen Neustart (bewusst: er könnte laufen, bevor das WLAN wieder
+  verbunden ist). Ist nach dem Neustart ein WLAN gemerkt, aber keines verbunden, wird er neu geplant.
 - Startet der Job, ist das WLAN weg → W−, und W+ wird neu angemeldet.
 - **WLAN ohne Internet** (Auto, Drucker, Anmeldeseite): Mobilfunk ist dann Standardnetz, das WLAN aber
   noch verbunden. Der Job wertet es nach Namen aus und meldet W+ nur für WLANs mit Internet neu an,
-  damit es nicht sofort wieder auslöst.
+  damit es nicht sofort wieder auslöst. Das Verlassen dieses WLANs meldet dann kein Signal mehr.
+  Deshalb prüft **nur solange ein gemerktes WLAN einer Regel ein WLAN ohne Internet ist** ein Job
+  etwa alle 15 Minuten nach (ungefähr, das System darf bündeln). Ist das WLAN weg, gilt W−. Die
+  Nachprüfung endet mit W+, sobald das WLAN Standardnetz ist oder kein WLAN einer Regel mehr gemerkt ist.
 - **Nachprüfen ohne eigene Weckrufe:** Zwei Lücken bleiben (WLAN weg ohne Mobilfunk; direkter Wechsel
   in ein anderes WLAN, während der Job wartet). Deshalb vergleicht die App bei jedem Ereignis, das sie
   ohnehin weckt (Ort, Bluetooth, Zeitfenster, App öffnen), das aktuelle WLAN mit dem gespeicherten
@@ -119,6 +123,9 @@ Android meldet „WLAN getrennt“ nur an dauerhaft laufende Prozesse. Ersatz oh
   Profil-API (A2DP, Headset, LE Audio) und GATT abfragen. Der Abgleich fügt nur hinzu; entfernt wird nur
   über Trenn-Ereignisse. Gemerkte, aber nicht gefundene Geräte bekommen das verzögerte Trennen.
   Ein Gerät, das per LE verbunden ist (Uhr, Fitnessband), gilt nicht als getrennt.
+- Nutzt keine eingeschaltete Regel mehr Bluetooth, vergisst die App die verbundenen Geräte (der
+  Empfänger ist dann aus, ein Trennen käme nie an). Wird eine solche Regel wieder eingeschaltet, liest
+  der Abgleich den Stand neu.
 - Bluetooth aus: Android meldet für jedes Gerät `ACL_DISCONNECTED`; die Regeln enden nach dem Entprellen.
 
 ### 2.5 Zeitfenster (Z)
@@ -252,10 +259,11 @@ außer für System-Broadcasts.
 
 ## 7. Akku
 - Kein dauerhaft laufender Prozess; geweckt wird die App nur durch die Signale aus Abschnitt 2.
-- Höchstens ein wartender Job je Zweck (W− einmal, Bluetooth-Trennen einmal je Gerät), gelöscht,
-  sobald er nicht mehr gebraucht wird.
-- Kein Polling, keine Wake Locks, kein Vordergrunddienst. Der Standort wird nur einmal abgefragt, wenn
-  im geöffneten Editor „Aktueller Standort“ gewählt wird.
+- Höchstens ein wartender Job je Zweck (W− einmal, WLAN-Nachprüfung einmal, Bluetooth-Trennen
+  einmal je Gerät), gelöscht, sobald er nicht mehr gebraucht wird.
+- Kein Polling, keine Wake Locks, kein Vordergrunddienst. Einzige Ausnahme: die WLAN-Nachprüfung alle
+  etwa 15 Minuten, nur solange ein gemerktes WLAN einer Regel keinen Internetzugang hat (2.2).
+- Der Standort wird nur einmal abgefragt, wenn im geöffneten Editor „Aktueller Standort“ gewählt wird.
 - Größte Posten: W+ bei jedem WLAN und Bluetooth-Ereignisse bei jedem Gerät; jeweils nur kurzes Wecken.
 
 ---
@@ -306,7 +314,9 @@ Texte in der App so kurz wie möglich, ohne Gedankenstriche als Satzzeichen.
   Probleme (Warnsymbol) ein; gilt, solange die App offen ist.
 - **Verpasste Schaltungen:**
   - Verspätung ab 5 Minuten (Ort: ab der Ortung, Zeitfenster: ab der Grenze) → „N Min. verspätet“ und
-    Uhr-Symbol.
+    Uhr-Symbol. Beim Zeitfenster nur, wenn der Wecker der Grenze die App geweckt hat; eine Regel, die
+    mitten im Fenster gespeichert oder eingeschaltet wird, ist nicht verspätet. Gerechnet mit Zeitzone,
+    die Zeitumstellung zählt nicht als Verspätung.
   - „Nachgeholt“, wenn eine Nachprüfung (WLAN, Bluetooth-Abgleich) die geltende Regel geändert hat.
   - Warnkarte, solange die Akkunutzung auf „Eingeschränkt“ steht oder die App in der strengsten
     Standby-Gruppe ist und eine Regel eingeschaltet ist; Knopf öffnet die App-Info.
@@ -350,7 +360,8 @@ Texte in der App so kurz wie möglich, ohne Gedankenstriche als Satzzeichen.
 
 ## 10. Bekannte Grenzen
 - WLAN weg wird nur über Mobilfunk sofort bemerkt; sonst beim nächsten anderen Ereignis oder beim
-  Öffnen der App (2.2).
+  Öffnen der App (2.2). Ein WLAN ohne Internet wird erst bei der Nachprüfung als verlassen erkannt,
+  also bis zu etwa 15 Minuten später.
 - Zeitfenster schalten einige Minuten später (2.5); Orte reagieren mit 2–5 Minuten Verzögerung (2.3).
 - Bei eingeschränkter Akkunutzung kommen Ereignisse verspätet oder gar nicht; RingSpot warnt (8.1).
 - Orte brauchen die Google-Play-Dienste.

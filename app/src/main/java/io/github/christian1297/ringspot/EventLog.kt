@@ -100,11 +100,17 @@ object EventLog {
     private fun lateMinutes(rules: List<Rule>, event: Event, before: EngineState, after: EngineState, nowMillis: Long): Int? = when (event) {
         is Event.FenceEntered -> event.locatedAt?.let { ((nowMillis - it) / 60_000).toInt() }
         is Event.FenceExited -> event.locatedAt?.let { ((nowMillis - it) / 60_000).toInt() }
-        is Event.ScheduleCheck -> rules
+        // Only a check woken by the window-edge alarm can be late. A rule saved or switched on in the
+        // middle of its window, or the app being opened, is not a missed switch.
+        is Event.ScheduleCheck -> if (!event.fromAlarm) null else rules
             .filter { r -> r.schedule != null && before.rules[r.id]?.inSchedule != after.rules[r.id]?.inSchedule }
             .mapNotNull { it.schedule?.lastChange(event.time) }
             .maxOrNull()
-            ?.let { java.time.Duration.between(it, event.time).toMinutes().toInt() }
+            ?.let {
+                // With the zone, so a clock change (DST) does not add or remove an hour.
+                val zone = java.time.ZoneId.systemDefault()
+                java.time.Duration.between(it.atZone(zone), event.time.atZone(zone)).toMinutes().toInt()
+            }
         else -> null
     }
 

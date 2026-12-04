@@ -34,7 +34,9 @@ object Engine {
         val previousWinner = state.winner?.takeIf { it in state.rules } ?: winner(enabled, old)
         val previousName = previousWinner?.let { id -> rules.firstOrNull { it.id == id }?.name ?: state.winnerName }
 
-        val btConnected = when (event) {
+        // Without an enabled Bluetooth rule the receiver is off and no disconnect would ever arrive:
+        // forget the devices, the start query reads them again when such a rule is switched on.
+        val btConnected = if (enabled.none { it.bluetooth.isNotEmpty() }) emptySet() else when (event) {
             is Event.BluetoothConnected -> state.btConnected + event.address
             is Event.BluetoothDisconnected -> state.btConnected - event.address
             is Event.BluetoothSync -> state.btConnected + event.addresses

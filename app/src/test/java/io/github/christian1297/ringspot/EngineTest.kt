@@ -159,6 +159,29 @@ class EngineTest {
     }
 
     @Test
+    fun devicesAreForgottenWhileNoRuleUsesBluetooth() {
+        // Car rule switched off in the car, switched on again at home: the car kit must not count.
+        val s = run(EngineState(), Event.BluetoothConnected("AA"), vibrate, listOf(car)).state
+        val off = run(s, Event.Reevaluate, loud, listOf(car.copy(enabled = false))).state
+        assertEquals(emptySet<String>(), off.btConnected)
+        val on = run(off, Event.Reevaluate, loud, listOf(car))
+        assertEquals(Outcome.None, on.outcome)
+        assertNull(on.state.winner)
+        // The start query finds nothing: without the fix the remembered car kit would make the rule active.
+        val sync = run(on.state, Event.BluetoothSync(emptySet()), loud, listOf(car))
+        assertEquals(Outcome.None, sync.outcome)
+        assertNull(sync.state.winner)
+    }
+
+    @Test
+    fun devicesAreKeptWhileAnotherRuleUsesBluetooth() {
+        val watch = Rule("x", "Watch", bluetooth = listOf(BtDevice("BB", "Watch")), modeAtPlace = RingMode.VIBRATE)
+        val s = run(EngineState(), Event.BluetoothConnected("AA"), vibrate, listOf(car, watch)).state
+        val res = run(s, Event.Reevaluate, loud, listOf(car.copy(enabled = false), watch))
+        assertEquals(setOf("AA"), res.state.btConnected)
+    }
+
+    @Test
     fun foreignBluetoothDeviceIsIgnored() {
         val res = run(EngineState(), Event.BluetoothConnected("BB"), vibrate, listOf(car))
         assertEquals(Outcome.None, res.outcome)

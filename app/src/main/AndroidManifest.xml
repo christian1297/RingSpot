@@ -77,6 +77,12 @@
             android:exported="false"
             android:permission="android.permission.BIND_JOB_SERVICE" />
 
+        <!-- Only while a rule applies because of a Wi-Fi without internet: re-check every 15 minutes. -->
+        <service
+            android:name=".WifiRecheckJob"
+            android:exported="false"
+            android:permission="android.permission.BIND_JOB_SERVICE" />
+
         <!-- Bluetooth debounce: runs once about a minute after a disconnect. -->
         <service
             android:name=".BtDisconnectJob"
