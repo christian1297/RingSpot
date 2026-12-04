@@ -18,7 +18,7 @@ class EngineTest {
     /** [outside] = what happens outside all rules (default: nothing). */
     private fun run(
         state: EngineState, event: Event, ringer: RingerSituation, r: List<Rule> = rules,
-        outside: LeaveAction = LeaveAction.NOTHING,
+        outside: OutsideAction = OutsideAction.NOTHING,
     ) = Engine.process(r, state, event, ringer, outside)
 
     @Test
@@ -46,27 +46,27 @@ class EngineTest {
     }
 
     @Test
-    fun leavingAfterWifiAndFenceAppliesLeaveAction() {
+    fun leavingAfterWifiAndFenceAppliesOutsideAction() {
         var s = run(EngineState(), Event.WifiConnected("WorkNet"), loud).state
         s = run(s, Event.FenceEntered(setOf("w")), vibrate).state
         s = run(s, Event.WifiLost, vibrate).state
-        val res = run(s, Event.FenceExited(setOf("w")), vibrate, outside = LeaveAction.LOUD)
+        val res = run(s, Event.FenceExited(setOf("w")), vibrate, outside = OutsideAction.LOUD)
         assertEquals(RingMode.LOUD, res.setMode)
         assertEquals(Outcome.Left("Work", RingMode.LOUD), res.outcome)
     }
 
     @Test
-    fun leaveActionAppliesEvenAfterManualChange() {
+    fun outsideActionAppliesEvenAfterManualChange() {
         val r = listOf(work)
         val s = run(EngineState(), Event.WifiConnected("WorkNet"), vibrate, r).state
         // User switched to loud by hand while at work; the configured action still applies.
-        val res = run(s, Event.WifiLost, loud, r, LeaveAction.VIBRATE)
+        val res = run(s, Event.WifiLost, loud, r, OutsideAction.VIBRATE)
         assertEquals(RingMode.VIBRATE, res.setMode)
         assertEquals(Outcome.Left("Work", RingMode.VIBRATE), res.outcome)
     }
 
     @Test
-    fun leaveActionNothingIsTheDefaultAndKeepsMode() {
+    fun outsideActionNothingIsTheDefaultAndKeepsMode() {
         val r = listOf(Rule("x", "X", ssids = listOf("XNet")))
         val s = run(EngineState(), Event.WifiConnected("XNet"), loud, r).state
         val res = run(s, Event.WifiLost, vibrate, r)
@@ -88,19 +88,19 @@ class EngineTest {
     }
 
     @Test
-    fun leaveActionPreviousRestoresModeBeforeEntering() {
+    fun outsideActionPreviousRestoresModeBeforeEntering() {
         val r = listOf(work)
         val s = run(EngineState(), Event.WifiConnected("WorkNet"), vibrate, r).state
         // Mode at place equals previous mode here; switch the rule to loud to see the restore.
         val r2 = listOf(work.copy(modeAtPlace = RingMode.LOUD))
         val s2 = run(EngineState(), Event.WifiConnected("WorkNet"), vibrate, r2).state
-        val res = run(s2, Event.WifiLost, loud, r2, LeaveAction.PREVIOUS)
+        val res = run(s2, Event.WifiLost, loud, r2, OutsideAction.PREVIOUS)
         assertEquals(RingMode.VIBRATE, res.setMode)
         assertEquals(RingMode.VIBRATE, s.modeBefore)
     }
 
     @Test
-    fun leaveActionNothingKeepsMode() {
+    fun outsideActionNothingKeepsMode() {
         val s = run(EngineState(), Event.WifiConnected("HomeNet"), vibrate).state
         val res = run(s, Event.WifiLost, loud)
         assertNull(res.setMode)
@@ -154,7 +154,7 @@ class EngineTest {
         val r = listOf(car)
         val s = run(EngineState(), Event.BluetoothConnected("AA"), vibrate, r)
         assertEquals(Outcome.Entered("Car", RingMode.LOUD), s.outcome)
-        val res = run(s.state, Event.BluetoothDisconnected("AA"), loud, r, LeaveAction.PREVIOUS)
+        val res = run(s.state, Event.BluetoothDisconnected("AA"), loud, r, OutsideAction.PREVIOUS)
         assertEquals(Outcome.Left("Car", RingMode.VIBRATE), res.outcome)
     }
 
@@ -169,7 +169,7 @@ class EngineTest {
     fun bluetoothOffEndsRule() {
         val r = listOf(car)
         val s = run(EngineState(), Event.BluetoothSync(setOf("AA")), vibrate, r).state
-        val res = run(s, Event.BluetoothOff, loud, r, LeaveAction.PREVIOUS)
+        val res = run(s, Event.BluetoothOff, loud, r, OutsideAction.PREVIOUS)
         assertEquals(Outcome.Left("Car", RingMode.VIBRATE), res.outcome)
     }
 
@@ -178,7 +178,7 @@ class EngineTest {
         // A watch connected without an audio profile: a query that does not see it must not end the rule.
         val r = listOf(car)
         val s = run(EngineState(), Event.BluetoothConnected("AA"), vibrate, r).state
-        val res = run(s, Event.BluetoothSync(emptySet()), loud, r, LeaveAction.PREVIOUS)
+        val res = run(s, Event.BluetoothSync(emptySet()), loud, r, OutsideAction.PREVIOUS)
         assertEquals(Outcome.None, res.outcome)
         assertEquals(setOf("AA"), res.state.btConnected)
     }
@@ -211,7 +211,7 @@ class EngineTest {
         val r = listOf(Rule("n", "Night", schedule = night, modeAtPlace = RingMode.VIBRATE))
         val s = run(EngineState(), Event.ScheduleCheck(at(0, 22, 5)), loud, r)
         assertEquals(Outcome.Entered("Night", RingMode.VIBRATE), s.outcome)
-        val res = run(s.state, Event.ScheduleCheck(at(1, 6, 40)), vibrate, r, LeaveAction.LOUD)
+        val res = run(s.state, Event.ScheduleCheck(at(1, 6, 40)), vibrate, r, OutsideAction.LOUD)
         assertEquals(Outcome.Left("Night", RingMode.LOUD), res.outcome)
     }
 
@@ -265,7 +265,7 @@ class EngineTest {
     @Test
     fun disablingTheOnlyActiveRuleAppliesOutside() {
         val s = run(EngineState(), Event.FenceEntered(setOf("w")), loud).state
-        val res = run(s, Event.Reevaluate, vibrate, listOf(work.copy(enabled = false), home), LeaveAction.PREVIOUS)
+        val res = run(s, Event.Reevaluate, vibrate, listOf(work.copy(enabled = false), home), OutsideAction.PREVIOUS)
         assertEquals(Outcome.Left("Work", RingMode.LOUD), res.outcome)
         assertNull(res.state.winner)
     }
@@ -273,7 +273,7 @@ class EngineTest {
     @Test
     fun deletingTheWinnerKeepsItsNameInTheHistory() {
         val s = run(EngineState(), Event.FenceEntered(setOf("w")), loud).state
-        val res = run(s, Event.Reevaluate, vibrate, listOf(home), LeaveAction.LOUD)
+        val res = run(s, Event.Reevaluate, vibrate, listOf(home), OutsideAction.LOUD)
         assertEquals(Outcome.Left("Work", RingMode.LOUD), res.outcome)
     }
 
@@ -282,7 +282,7 @@ class EngineTest {
         // Inside the fence, then the fence is removed from the rule: no exit will ever come.
         val s = run(EngineState(), Event.FenceEntered(setOf("w")), loud).state
         val withoutFence = listOf(work.copy(fence = null), home)
-        val res = run(s, Event.Reevaluate, vibrate, withoutFence, LeaveAction.LOUD)
+        val res = run(s, Event.Reevaluate, vibrate, withoutFence, OutsideAction.LOUD)
         assertEquals(Outcome.Left("Work", RingMode.LOUD), res.outcome)
         assertEquals(false, res.state.rules.getValue("w").inFence)
     }
@@ -294,7 +294,7 @@ class EngineTest {
         assertEquals(Outcome.None, res.outcome)
     }
 
-    // ---- "All apply" (SPEC 3.2, v0.13) ----
+    // ---- "All apply" (SPEC 2.6) ----
     private val office = Rule("o", "Office", ssids = listOf("WorkNet"), schedule = Schedule(setOf(java.time.DayOfWeek.MONDAY), 8 * 60, 17 * 60),
         modeAtPlace = RingMode.VIBRATE, matchAll = true)
 
@@ -311,7 +311,7 @@ class EngineTest {
     fun allApplyEndsWhenOneDetectionEnds() {
         val r = listOf(office)
         val s = run(run(EngineState(), Event.WifiConnected("WorkNet"), loud, r).state, Event.ScheduleCheck(at(0, 9, 0)), loud, r).state
-        val res = run(s, Event.ScheduleCheck(at(0, 17, 0)), vibrate, r, outside = LeaveAction.LOUD)
+        val res = run(s, Event.ScheduleCheck(at(0, 17, 0)), vibrate, r, outside = OutsideAction.LOUD)
         assertEquals(Outcome.Left("Office", RingMode.LOUD), res.outcome)
     }
 
@@ -320,7 +320,7 @@ class EngineTest {
         val any = listOf(office.copy(matchAll = false))
         val s = run(EngineState(), Event.WifiConnected("WorkNet"), loud, any).state
         assertEquals("o", s.winner)
-        val res = run(s, Event.Reevaluate, vibrate, listOf(office), outside = LeaveAction.LOUD)
+        val res = run(s, Event.Reevaluate, vibrate, listOf(office), outside = OutsideAction.LOUD)
         assertEquals(Outcome.Left("Office", RingMode.LOUD), res.outcome)
     }
 }

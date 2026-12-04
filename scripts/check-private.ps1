@@ -7,7 +7,7 @@
 . (Join-Path $PSScriptRoot 'common.ps1')
 Set-Location $RingSpot.Root
 
-$skipDirs = '\\(\.git|\.gradle|\.kotlin|\.idea|build|dist|poc|captures)(\\|$)'
+$skipDirs = '\\(\.git|\.gradle|\.kotlin|\.idea|build|dist|captures)(\\|$)'
 $skipFiles = '\.(png|jpg|jpeg|webp|jar|keystore|jks|p12)$|\\private-patterns\.txt$'
 $files = Get-ChildItem -Recurse -File -Force | Where-Object {
     $_.FullName.Substring($RingSpot.Root.Length) -notmatch $skipDirs -and $_.FullName -notmatch $skipFiles

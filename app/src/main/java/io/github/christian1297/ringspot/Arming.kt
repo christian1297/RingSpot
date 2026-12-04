@@ -23,7 +23,7 @@ import java.time.ZoneId
  * Registers the system signals (SPEC section 2). Nothing runs permanently; the system wakes the
  * app only for events.
  *
- * Wi-Fi works as a chain (M0 result): the PendingIntent registration for "Wi-Fi available" (W+)
+ * Wi-Fi works as a chain (tested on the device): the PendingIntent registration for "Wi-Fi available" (W+)
  * fires once and is then released by the system, and it fires at once if a Wi-Fi is already
  * connected. So W+ schedules the "Wi-Fi lost" job (W-), and the job registers W+ again.
  */

@@ -54,8 +54,8 @@ class Store(context: Context) {
         set(value) = prefs.edit { putString(KEY_RULES, rulesToJson(value).toString()) }
 
     /** What happens outside all rules (SPEC 3.3); "Change nothing" until the user picks something. */
-    var outside: LeaveAction
-        get() = prefs.getString(KEY_OUTSIDE, null)?.let { runCatching { LeaveAction.valueOf(it) }.getOrNull() } ?: LeaveAction.NOTHING
+    var outside: OutsideAction
+        get() = prefs.getString(KEY_OUTSIDE, null)?.let { runCatching { OutsideAction.valueOf(it) }.getOrNull() } ?: OutsideAction.NOTHING
         set(value) = prefs.edit { putString(KEY_OUTSIDE, value.name) }
 
     var engineState: EngineState
@@ -75,7 +75,7 @@ class Store(context: Context) {
     }
 
     /**
-     * Events that changed nothing and problems (SPEC 8.1, v0.15), newest first, at most
+     * Events that changed nothing and problems (SPEC 8.1), newest first, at most
      * [HISTORY_SIZE]. A repeat of one of the newest entries (same trigger and result, e.g. the checks
      * at each app start) replaces it, so routine checks do not push older entries out.
      */

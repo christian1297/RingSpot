@@ -2,10 +2,10 @@
 <resources>
     <string name="mode_loud">Laut</string>
     <string name="mode_vibrate">Vibration</string>
-    <string name="leave_loud">Laut</string>
-    <string name="leave_vibrate">Vibration</string>
-    <string name="leave_previous">Vorheriger Modus</string>
-    <string name="leave_nothing">Nichts ändern</string>
+    <string name="outside_loud">Laut</string>
+    <string name="outside_vibrate">Vibration</string>
+    <string name="outside_previous">Vorheriger Modus</string>
+    <string name="outside_nothing">Nichts ändern</string>
 
     <string name="event_entered">%1$s aktiv → %2$s</string>
     <string name="event_left">%1$s beendet → %2$s</string>
@@ -25,8 +25,8 @@
     <string name="ringer_silent">Lautlos</string>
     <string name="ringer_dnd">Nicht stören</string>
     <string name="status_place_since">%1$s · seit %2$s</string>
-    <string name="status_leave">Danach: %1$s</string>
-    <string name="status_leave_rule">Danach: %1$s (%2$s)</string>
+    <string name="status_afterwards">Danach: %1$s</string>
+    <string name="status_afterwards_rule">Danach: %1$s (%2$s)</string>
     <string name="outside_title">Außerhalb aller Regeln</string>
     <string name="outside_hint">Gilt, wenn keine Regel zutrifft.</string>
     <string name="status_none">Gerade ist keine Regel aktiv</string>

@@ -50,8 +50,6 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
-        // Takes over the per-rule leave actions of older versions before any rule is saved again.
-        Store(this).outside
         setContent {
             RingSpotTheme {
                 // "main", "settings", "how" (below settings), "new" or "edit:<rule id>"

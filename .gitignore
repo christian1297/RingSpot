@@ -1,9 +1,6 @@
 # Private - does not belong in the repository
 *BRIEFING*.md
 
-# Throwaway proof of concept (M0)
-poc/
-
 # Build
 .gradle/
 .kotlin/

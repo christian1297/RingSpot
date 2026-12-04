@@ -10,7 +10,7 @@ enum class RingMode { LOUD, VIBRATE }
  * What happens outside all rules, i.e. when the last active rule ends (SPEC 3.3: one setting at the
  * end of the rule chain, like the default policy of a firewall).
  */
-enum class LeaveAction {
+enum class OutsideAction {
     LOUD, VIBRATE, PREVIOUS, NOTHING
 }
 
@@ -113,7 +113,7 @@ data class EngineState(
     val winner: String? = null,
     /** Name of [winner], kept so that a deleted rule can still be named in the history. */
     val winnerName: String? = null,
-    /** Ringer mode before the first rule became active (for [LeaveAction.PREVIOUS]); null = silent/unknown. */
+    /** Ringer mode before the first rule became active (for [OutsideAction.PREVIOUS]); null = silent/unknown. */
     val modeBefore: RingMode? = null,
     /** Addresses of the Bluetooth devices currently connected (only those used in rules matter). */
     val btConnected: Set<String> = emptySet(),

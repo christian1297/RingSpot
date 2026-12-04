@@ -6,7 +6,7 @@ package io.github.christian1297.ringspot
  * Principles (SPEC section 3):
  * - A rule is active while one of its detections applies (Wi-Fi, geofence, Bluetooth, time window),
  *   or, with [Rule.matchAll], while all of them apply.
- * - Only transitions count: entering sets the mode of the place, leaving applies the leave action.
+ * - Only transitions count: the rule that takes over sets its mode.
  * - Order decides, like firewall rules: the first active rule in the list wins. A rule below it
  *   has lower priority while the one above applies, and takes over when that one ends.
  * - When the last active rule ends, the setting "outside all rules" applies; "Nothing" (the
@@ -19,7 +19,7 @@ object Engine {
 
     fun process(
         rules: List<Rule>, state: EngineState, event: Event, ringer: RingerSituation,
-        outside: LeaveAction = LeaveAction.NOTHING,
+        outside: OutsideAction = OutsideAction.NOTHING,
     ): Result {
         val enabled = rules.filter { it.enabled }
         val byId = enabled.associateBy { it.id }
@@ -79,10 +79,10 @@ object Engine {
         val leftName = previousName.orEmpty()
         val fallback = newWinner?.let { byId.getValue(it) }
         val target: RingMode? = fallback?.modeAtPlace ?: when (outside) {
-            LeaveAction.LOUD -> RingMode.LOUD
-            LeaveAction.VIBRATE -> RingMode.VIBRATE
-            LeaveAction.PREVIOUS -> state.modeBefore
-            LeaveAction.NOTHING -> null
+            OutsideAction.LOUD -> RingMode.LOUD
+            OutsideAction.VIBRATE -> RingMode.VIBRATE
+            OutsideAction.PREVIOUS -> state.modeBefore
+            OutsideAction.NOTHING -> null
         }
         if (fallback == null) newState = newState.copy(modeBefore = null)
 

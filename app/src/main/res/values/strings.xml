@@ -4,10 +4,10 @@
 
     <string name="mode_loud">Loud</string>
     <string name="mode_vibrate">Vibrate</string>
-    <string name="leave_loud">Loud</string>
-    <string name="leave_vibrate">Vibrate</string>
-    <string name="leave_previous">Previous mode</string>
-    <string name="leave_nothing">Don\'t change</string>
+    <string name="outside_loud">Loud</string>
+    <string name="outside_vibrate">Vibrate</string>
+    <string name="outside_previous">Previous mode</string>
+    <string name="outside_nothing">Don\'t change</string>
 
     <string name="event_entered">%1$s active → %2$s</string>
     <string name="event_left">%1$s ended → %2$s</string>
@@ -27,8 +27,8 @@
     <string name="ringer_silent">Silent</string>
     <string name="ringer_dnd">Do Not Disturb</string>
     <string name="status_place_since">%1$s · since %2$s</string>
-    <string name="status_leave">Afterwards: %1$s</string>
-    <string name="status_leave_rule">Afterwards: %1$s (%2$s)</string>
+    <string name="status_afterwards">Afterwards: %1$s</string>
+    <string name="status_afterwards_rule">Afterwards: %1$s (%2$s)</string>
     <string name="outside_title">Outside all rules</string>
     <string name="outside_hint">Used when no rule applies.</string>
     <string name="status_none">No rule is active right now</string>

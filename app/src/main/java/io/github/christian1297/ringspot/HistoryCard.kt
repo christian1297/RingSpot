@@ -82,9 +82,9 @@ import java.time.format.FormatStyle
 
 /**
  * History (SPEC 8.1): closed it only says "History" and how many switches there were today, so it does
- * not repeat the status card (v0.19). Open, the list starts with the newest entry. The list is at most
- * 40 % of the screen high (v0.16) and scrolls inside; above and below it the page scrolls, so it can be
- * skipped without collapsing it. Tapping an entry shows its details (v0.15); the menu next to the
+ * not repeat the status card. Open, the list starts with the newest entry. The list is at most
+ * 40 % of the screen high and scrolls inside; above and below it the page scrolls, so it can be
+ * skipped without collapsing it. Tapping an entry shows its details; the menu next to the
  * chevron adds the events that changed nothing and problems.
  */
 @Composable
@@ -189,8 +189,8 @@ fun HistoryCard(history: List<LastEvent>, quiet: List<LastEvent>, open: Boolean,
 }
 
 /**
- * Keeps scrolling inside the history list (v0.20): at its ends the page does not scroll on. Instead
- * the list gives way a little and springs back (v0.21), so the end does not feel abrupt. A list too
+ * Keeps scrolling inside the history list: at its ends the page does not scroll on. Instead
+ * the list gives way a little and springs back, so the end does not feel abrupt. A list too
  * short to scroll passes everything on, so the page can still be scrolled there.
  */
 private class EdgeBounce(
@@ -280,7 +280,7 @@ private fun EntryText(context: Context, e: LastEvent, modifier: Modifier) {
 }
 
 /**
- * Why it switched, or why not (v0.17): three small headings (trigger, ringer mode, rules afterwards).
+ * Why it switched, or why not: three small headings (trigger, ringer mode, rules afterwards).
  * Rules carry the same badges as the rule list ("active", "lower priority"); switched off rules are grey
  * with a power symbol. Each detection is a small plaque: symbol plus check or cross.
  */

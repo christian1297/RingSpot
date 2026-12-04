@@ -17,12 +17,12 @@ object Texts {
         },
     )
 
-    fun leave(context: Context, action: LeaveAction): String = context.getString(
+    fun outside(context: Context, action: OutsideAction): String = context.getString(
         when (action) {
-            LeaveAction.LOUD -> R.string.leave_loud
-            LeaveAction.VIBRATE -> R.string.leave_vibrate
-            LeaveAction.PREVIOUS -> R.string.leave_previous
-            LeaveAction.NOTHING -> R.string.leave_nothing
+            OutsideAction.LOUD -> R.string.outside_loud
+            OutsideAction.VIBRATE -> R.string.outside_vibrate
+            OutsideAction.PREVIOUS -> R.string.outside_previous
+            OutsideAction.NOTHING -> R.string.outside_nothing
         },
     )
 

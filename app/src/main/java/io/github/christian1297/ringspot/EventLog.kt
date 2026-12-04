@@ -4,7 +4,7 @@ import org.json.JSONArray
 import org.json.JSONObject
 
 /**
- * Details of one processed event for the history (SPEC 8.1, v0.15): what triggered it, how every
+ * Details of one processed event for the history (SPEC 8.1): what triggered it, how every
  * rule stood afterwards and what was set. Built only while an event is processed anyway, so it costs
  * no extra wake-up. Wi-Fi names are not stored; [Trigger.WIFI_CONNECTED] names the matching rules.
  */

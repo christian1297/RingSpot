@@ -122,7 +122,7 @@ fun MainScreen(tick: Int, onRefresh: () -> Unit, onEdit: (String?) -> Unit, onSe
     // is stored. RingSpot switches again only at the next change of the rules (SPEC 3.2).
     val overridden = activeRule != null && (ringer.doNotDisturb || ringer.mode != activeRule.modeAtPlace)
 
-    // Order = priority (SPEC 3.6). While dragging, the new order is only shown; it is saved on drop.
+    // Order = priority (SPEC 3.2). While dragging, the new order is only shown; it is saved on drop.
     val listState = rememberLazyListState()
     var order by remember { mutableStateOf<List<Rule>?>(null) }
     val shown = order ?: rules
@@ -340,15 +340,15 @@ fun MainScreen(tick: Int, onRefresh: () -> Unit, onEdit: (String?) -> Unit, onSe
  * What happens when the active rule ends: the next active rule below it (first match), otherwise
  * the setting "outside all rules".
  */
-private fun afterwards(context: android.content.Context, rules: List<Rule>, activeId: String?, activeIds: Set<String>, outside: LeaveAction): String {
+private fun afterwards(context: android.content.Context, rules: List<Rule>, activeId: String?, activeIds: Set<String>, outside: OutsideAction): String {
     val below = rules.dropWhile { it.id != activeId }.drop(1).firstOrNull { it.enabled && it.id in activeIds }
-    return if (below != null) context.getString(R.string.status_leave_rule, below.name, Texts.mode(context, below.modeAtPlace))
-    else Texts.leave(context, outside)
+    return if (below != null) context.getString(R.string.status_afterwards_rule, below.name, Texts.mode(context, below.modeAtPlace))
+    else Texts.outside(context, outside)
 }
 
 /** Last, fixed entry of the rule chain (like the default policy of a firewall): applies when no rule does. */
 @Composable
-private fun OutsideCard(outside: LeaveAction, alignWithHandle: Boolean, modifier: Modifier, onClick: () -> Unit) {
+private fun OutsideCard(outside: OutsideAction, alignWithHandle: Boolean, modifier: Modifier, onClick: () -> Unit) {
     val context = LocalContext.current
     val line = MaterialTheme.colorScheme.outline
     Card(
@@ -370,7 +370,7 @@ private fun OutsideCard(outside: LeaveAction, alignWithHandle: Boolean, modifier
                 Text(stringResource(R.string.outside_title), style = MaterialTheme.typography.titleMedium)
                 Spacer(Modifier.height(4.dp))
                 Text(
-                    Texts.leave(context, outside),
+                    Texts.outside(context, outside),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -437,7 +437,7 @@ private fun StatusCard(
                         else activeRule.name,
                     )
                     if (overridden) OverrideBox(ringer, activeRule, colors, onRestore)
-                    else StatusLine(R.drawable.ic_exit, stringResource(R.string.status_leave, afterwards))
+                    else StatusLine(R.drawable.ic_exit, stringResource(R.string.status_afterwards, afterwards))
                 }
                 else -> StatusLine(R.drawable.ic_place, stringResource(R.string.status_none))
             }

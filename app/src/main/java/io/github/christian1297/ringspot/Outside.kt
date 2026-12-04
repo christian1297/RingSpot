@@ -28,29 +28,29 @@ import androidx.compose.ui.unit.dp
 
 /** Symbol for what happens outside all rules. */
 @DrawableRes
-fun outsideIcon(a: LeaveAction): Int = when (a) {
-    LeaveAction.LOUD -> R.drawable.ic_volume_up
-    LeaveAction.VIBRATE -> R.drawable.ic_vibration
-    LeaveAction.PREVIOUS -> R.drawable.ic_history
-    LeaveAction.NOTHING -> R.drawable.ic_close
+fun outsideIcon(a: OutsideAction): Int = when (a) {
+    OutsideAction.LOUD -> R.drawable.ic_volume_up
+    OutsideAction.VIBRATE -> R.drawable.ic_vibration
+    OutsideAction.PREVIOUS -> R.drawable.ic_history
+    OutsideAction.NOTHING -> R.drawable.ic_close
 }
 
 /** The four choices for "outside all rules" as a 2×2 grid. */
 @Composable
-fun OutsideOptions(selected: LeaveAction, onSelect: (LeaveAction) -> Unit) {
+fun OutsideOptions(selected: OutsideAction, onSelect: (OutsideAction) -> Unit) {
     val context = LocalContext.current
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        listOf(LeaveAction.NOTHING, LeaveAction.PREVIOUS, LeaveAction.LOUD, LeaveAction.VIBRATE).chunked(2).forEach { row ->
+        listOf(OutsideAction.NOTHING, OutsideAction.PREVIOUS, OutsideAction.LOUD, OutsideAction.VIBRATE).chunked(2).forEach { row ->
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 row.forEach { a ->
-                    LeaveOption(
-                        text = Texts.leave(context, a),
+                    OutsideOption(
+                        text = Texts.outside(context, a),
                         icon = outsideIcon(a),
                         selected = selected == a,
                         colors = modeColors(
                             when (a) {
-                                LeaveAction.LOUD -> RingMode.LOUD
-                                LeaveAction.VIBRATE -> RingMode.VIBRATE
+                                OutsideAction.LOUD -> RingMode.LOUD
+                                OutsideAction.VIBRATE -> RingMode.VIBRATE
                                 else -> null
                             },
                         ),
@@ -63,7 +63,7 @@ fun OutsideOptions(selected: LeaveAction, onSelect: (LeaveAction) -> Unit) {
 }
 
 @Composable
-private fun LeaveOption(
+private fun OutsideOption(
     text: String,
     @DrawableRes icon: Int,
     selected: Boolean,

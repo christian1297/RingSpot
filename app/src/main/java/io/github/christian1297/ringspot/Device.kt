@@ -48,7 +48,7 @@ object Device {
 
     /**
      * Name of the connected Wi-Fi, or null if not connected or not readable (permission missing,
-     * location off). The M0 test showed: only the older WifiManager call returns the name in the
+     * location off). Tested on the device: only the older WifiManager call returns the name in the
      * background; NetworkCapabilities hides it.
      */
     @Suppress("DEPRECATION")
