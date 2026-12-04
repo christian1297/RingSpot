@@ -1,0 +1,264 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name" translatable="false">RingSpot</string>
+
+    <string name="mode_loud">Loud</string>
+    <string name="mode_vibrate">Vibrate</string>
+    <string name="leave_loud">Loud</string>
+    <string name="leave_vibrate">Vibrate</string>
+    <string name="leave_previous">Previous mode</string>
+    <string name="leave_nothing">Don\'t change</string>
+
+    <string name="event_entered">%1$s active → %2$s</string>
+    <string name="event_left">%1$s ended → %2$s</string>
+    <string name="event_fallback">%1$s ended, %2$s active → %3$s</string>
+    <string name="event_left_unchanged">%1$s ended, nothing changed</string>
+    <string name="event_skipped_dnd">%1$s: Do Not Disturb is on, not switched</string>
+
+    <string name="channel_switched">Switched</string>
+    <string name="channel_not_switched">Not switched</string>
+    <string name="channel_problems">Problems</string>
+    <string name="problem_location_off">Location is off. Automation paused.</string>
+
+    <string name="automation">Automation</string>
+    <string name="automation_on_desc">Switches automatically by your rules</string>
+    <string name="automation_off_desc">Nothing is switched</string>
+    <string name="status_now">Ringer mode now</string>
+    <string name="ringer_silent">Silent</string>
+    <string name="ringer_dnd">Do Not Disturb</string>
+    <string name="status_place_since">%1$s · since %2$s</string>
+    <string name="status_leave">Afterwards: %1$s</string>
+    <string name="status_leave_rule">Afterwards: %1$s (%2$s)</string>
+    <string name="outside_title">Outside all rules</string>
+    <string name="outside_hint">Used when no rule applies.</string>
+    <string name="status_none">No rule is active right now</string>
+    <string name="status_off">Automation is off</string>
+    <string name="warn_location_permission">Location access missing. Without it, no Wi-Fi or place detection.</string>
+    <string name="warn_background">\"Allow all the time\" missing. Automation only runs while the app is open.</string>
+    <string name="warn_location_off">Location is off. Automation paused.</string>
+    <string name="warn_fence_unavailable">Place detection unavailable. Places don\'t react right now.</string>
+    <string name="action_retry">Try again</string>
+    <string name="action_allow">Allow</string>
+    <string name="action_open_settings">Open settings</string>
+    <string name="action_turn_on">Turn on</string>
+
+    <string name="empty_title">No rules yet</string>
+    <string name="empty_text">Add a rule, e.g. Home, Work, Car or Night. RingSpot detects it by Wi-Fi, location, Bluetooth device or time and sets the ringer mode for you.</string>
+    <string name="add_place">Rule</string>
+    <string name="places_header">Your rules</string>
+    <string name="badge_active">active</string>
+    <string name="badge_here">lower priority</string>
+    <string name="badge_overridden">overridden</string>
+    <string name="override_title">Changed manually</string>
+    <string name="override_dnd_title">Do Not Disturb is on</string>
+    <string name="override_text">The rule \"%1$s\" would set %2$s. RingSpot only switches again at the next change.</string>
+    <string name="override_restore">Switch to %1$s</string>
+    <string name="order_hint">By priority</string>
+    <string name="reorder">Drag to reorder</string>
+    <string name="move_up">Move up</string>
+    <string name="move_down">Move down</string>
+    <!-- Same order as PlaceIcon -->
+    <string-array name="icon_names">
+        <item>Place</item>
+        <item>Home</item>
+        <item>Work</item>
+        <item>School</item>
+        <item>Sports</item>
+        <item>Shopping</item>
+        <item>Food</item>
+        <item>People</item>
+        <item>Health</item>
+        <item>Sleep</item>
+        <item>Car</item>
+        <item>Headphones</item>
+    </string-array>
+    <string name="detect_wifi">Wi-Fi</string>
+    <string name="detect_fence">Location</string>
+
+    <string name="settings">Settings</string>
+    <string name="back">Back</string>
+    <string name="more">More options</string>
+    <string name="new_place">New rule</string>
+    <string name="edit_place">Edit rule</string>
+    <string name="apply">Apply</string>
+    <string name="save">Save</string>
+    <string name="delete">Delete</string>
+    <string name="cancel">Cancel</string>
+    <string name="close">Close</string>
+    <string name="delete_confirm">Delete rule \"%1$s\"?</string>
+    <string name="name">Name</string>
+    <string name="name_placeholder">e.g. Work</string>
+    <string name="choose_icon">Choose icon</string>
+
+    <string name="step_when">When</string>
+    <string name="step_then">Then</string>
+    <string name="detect_empty">Nothing set yet. How should RingSpot detect this rule?</string>
+    <string name="detect_add">Add detection</string>
+    <string name="match_label">Matching logic</string>
+    <string name="match_and">And</string>
+    <string name="match_or">Or</string>
+    <string name="join_and">and</string>
+    <string name="join_or">or</string>
+    <string name="detect_add_title">Detect by</string>
+    <string name="hint_add_fence">Tip: also add the location, so leaving is noticed even without Wi-Fi.</string>
+    <string name="add_current_wifi">Current Wi-Fi</string>
+    <string name="add_current_wifi_desc">The network the phone is connected to now</string>
+    <string name="add_current_location">Current location</string>
+    <string name="add_current_location_desc">Area around where you are now</string>
+    <string name="add_wifi_manual">Enter Wi-Fi name</string>
+    <string name="add_wifi_manual_desc">For a network you are not connected to now</string>
+    <string name="add_coordinates">Enter coordinates</string>
+    <string name="add_coordinates_desc">e.g. copied from a map app</string>
+    <string name="wifi_name">Wi-Fi name</string>
+    <string name="wifi_hint">Case-sensitive.</string>
+    <string name="wifi_not_readable">Can\'t read the Wi-Fi name. Is the phone connected, location on and access allowed?</string>
+    <string name="add">Add</string>
+    <string name="remove">Remove</string>
+
+    <string name="section_fence">Location</string>
+    <string name="fence_row">Location · %1$d m</string>
+    <string name="fence_hint">Detects the place even without Wi-Fi and, above all, reliably detects leaving. Reacts with a delay of a few minutes.</string>
+    <string name="fence_radius_hint">Larger areas are detected more reliably.</string>
+    <string name="fence_take_current">Use current location</string>
+    <string name="fence_locating">Getting location…</string>
+    <string name="fence_location_failed">Location not available.</string>
+    <string name="fence_coordinates">Coordinates (latitude, longitude)</string>
+    <string name="fence_radius">Radius: %1$d m</string>
+
+
+    <string name="error_name">Please enter a name.</string>
+    <string name="error_place">Add at least one detection.</string>
+    <string name="error_coordinates">Invalid coordinates.</string>
+
+    <string name="section_notifications">Notifications</string>
+    <string name="notify_enabled">Show notifications</string>
+    <string name="notify_denied">Notifications are not allowed. Please allow them in the system settings.</string>
+    <string name="notify_switched">Switched</string>
+    <string name="notify_switched_desc">e.g. \"Work active → Vibrate\". Disappears after 1 minute.</string>
+    <string name="notify_not_switched">Not switched</string>
+    <string name="notify_not_switched_desc">Do Not Disturb or Silent was on.</string>
+    <string name="notify_problems">Problems</string>
+    <string name="notify_problems_desc">e.g. location turned off.</string>
+
+    <string name="section_about">About</string>
+    <string name="about_text">RingSpot switches between Loud and Vibrate by your rules, based on Wi-Fi, location, Bluetooth device or time. It has no internet access; your rules never leave the phone. Geofences use Google Play services.</string>
+    <string name="version">Version %1$s</string>
+    <string name="licenses">Open source licenses</string>
+    <string name="licenses_intro">RingSpot: MIT License. Uses AndroidX / Jetpack Compose and Material icons (Apache License 2.0, text below) and the Google Play services location library (Android SDK License).\n</string>
+    <string name="add_bluetooth">Bluetooth device</string>
+    <string name="add_bluetooth_desc">While a paired device is connected, e.g. in the car</string>
+    <string name="add_schedule">Schedule</string>
+    <string name="add_schedule_desc">Days and time, e.g. at night</string>
+    <string name="bt_choose">Choose Bluetooth device</string>
+    <string name="bt_none">No paired devices found. Is Bluetooth on?</string>
+    <string name="bt_search">Search devices</string>
+    <string name="bt_no_match">No matching device.</string>
+    <string name="clear">Clear</string>
+    <string name="bt_unnamed">Unnamed device</string>
+    <string name="bt_permission">To list paired devices, RingSpot needs the \"Nearby devices\" permission.</string>
+    <string name="bt_row_sub">Bluetooth device connected</string>
+    <string name="warn_bluetooth">\"Nearby devices\" missing. Bluetooth rules won\'t work.</string>
+    <string name="detect_bluetooth">Bluetooth</string>
+    <string name="detect_schedule">Schedule</string>
+    <string name="schedule_from">From</string>
+    <string name="schedule_to">Until</string>
+    <string name="schedule_hint">Switches a few minutes after the set time.</string>
+    <string name="schedule_next_day">Ends the next day</string>
+    <string name="schedule_every_day">Every day</string>
+    <string name="schedule_weekend">Weekend</string>
+    <string name="schedule_text">%1$s · approx. %2$s–%3$s</string>
+    <string name="schedule_row">approx. %1$s–%2$s</string>
+    <string name="error_days">Choose at least one day.</string>
+    <string name="error_same_time">Start and end must differ.</string>
+    <string name="history_expand">Show history</string>
+    <string name="history_collapse">Hide history</string>
+    <string name="history_none_switched">No rule change yet</string>
+    <string name="export_filename">ringspot-rules-%1$s.csv</string>
+    <string name="history_title">History</string>
+    <string name="history_today_none">No switches today yet</string>
+    <plurals name="history_today">
+        <item quantity="one">%d switch today</item>
+        <item quantity="other">%d switches today</item>
+    </plurals>
+    <string name="history_menu">History options</string>
+    <string name="history_show_all">Show all events</string>
+    <string name="details_none">No details stored.</string>
+    <string name="details_fence_unavailable">Play services report the places as unavailable, usually because location is off. Once it is back on, RingSpot registers the places again.</string>
+    <string name="details_fence_failed">Play services refused to register the places. The home screen then shows \"Try again\".</string>
+    <string name="details_check_yes">%1$s yes</string>
+    <string name="details_check_no">%1$s no</string>
+    <string name="details_refused">%1$s refused (Do Not Disturb)</string>
+    <string name="details_skipped">not switched (Silent or Do Not Disturb)</string>
+    <string name="details_nothing">nothing changed</string>
+    <string name="details_off">turned off</string>
+    <string name="details_h_trigger">Trigger</string>
+    <string name="details_h_mode">Ringer mode</string>
+    <string name="details_h_rules">Rules</string>
+    <string name="details_late">%1$d min late.</string>
+    <string name="details_caught_up">Caught up: the event itself never arrived; a later check noticed the change (e.g. because Android put the app to sleep).</string>
+    <string name="warn_restricted">Battery usage \"Restricted\". Switching happens late or not at all.</string>
+    <string name="trigger_wifi_connected">Wi-Fi connected</string>
+    <string name="trigger_wifi_lost">Wi-Fi disconnected</string>
+    <string name="trigger_fence_entered">Place entered</string>
+    <string name="trigger_fence_exited">Place left</string>
+    <string name="trigger_bt_connected">Bluetooth connected</string>
+    <string name="trigger_bt_disconnected">Bluetooth disconnected</string>
+    <string name="trigger_bt_sync">Bluetooth checked</string>
+    <string name="trigger_bt_off">Bluetooth turned off</string>
+    <string name="trigger_reevaluate">Rules checked again</string>
+    <string name="trigger_schedule">Schedule checked</string>
+    <string name="trigger_fence_unavailable">Places unavailable</string>
+    <string name="trigger_fence_failed">Places could not be registered</string>
+    <string name="trigger_with_names">%1$s: %2$s</string>
+    <string name="trigger_wifi_unknown">%1$s (no rule)</string>
+    <string name="quiet_keeps">%1$s · %2$s stays active</string>
+    <string name="quiet_nothing">%1$s · no change</string>
+    <string name="section_backup">Back up rules</string>
+    <string name="export_rules">Export rules</string>
+    <string name="export_desc">As a CSV file, e.g. for a new phone. The file contains your Wi-Fi names, coordinates and Bluetooth devices.</string>
+    <string name="import_rules">Import rules</string>
+    <string name="import_desc">From a RingSpot CSV file</string>
+    <plurals name="import_question">
+        <item quantity="one">One rule in the file. Replace the existing rules or add the new one?</item>
+        <item quantity="other">%1$d rules in the file. Replace the existing rules or add the new ones?</item>
+    </plurals>
+    <string name="import_replace">Replace</string>
+    <string name="import_add">Add</string>
+    <plurals name="import_done">
+        <item quantity="one">One rule imported.</item>
+        <item quantity="other">%1$d rules imported.</item>
+    </plurals>
+    <plurals name="import_skipped">
+        <item quantity="one">One line skipped (invalid).</item>
+        <item quantity="other">%1$d lines skipped (invalid).</item>
+    </plurals>
+    <string name="import_failed">The file could not be read.</string>
+    <string name="import_none">No valid rules in the file.</string>
+    <string name="import_too_big">The file is too large for a RingSpot rules file.</string>
+    <string name="import_replace_title">Replace all rules?</string>
+    <string name="import_replace_text">Your current rules will be deleted and replaced by the rules from the file.</string>
+    <plurals name="export_done">
+        <item quantity="one">One rule exported.</item>
+        <item quantity="other">%1$d rules exported.</item>
+    </plurals>
+    <string name="notify_details">What is reported</string>
+    <string name="how_title">How RingSpot works</string>
+    <string name="how_link_desc">Technology, battery and limits explained</string>
+    <string name="how_intro">RingSpot does not run constantly in the background. The app tells Android once which events it is waiting for and then exits. When one of them happens, Android briefly wakes the app. It checks your rules, changes the ringer mode if needed and exits again within a fraction of a second.</string>
+    <string name="how_wifi_title">Wi-Fi</string>
+    <string name="how_wifi">Android tells the app as soon as the phone connects to a Wi-Fi network. RingSpot then reads the network name and compares it with your rules. Android requires the location permission to read the name, even though no location is determined.\n\nAndroid does not send a \"Wi-Fi disconnected\" message to apps that do not run permanently. So RingSpot schedules a task that Android only starts once the phone is online via mobile data. While you are on Wi-Fi, it waits. When Wi-Fi drops, it runs and RingSpot knows you have left. Dropouts shorter than about a minute are ignored.\n\nIn addition, RingSpot checks whether the Wi-Fi is still there whenever anything else happens: location events, Bluetooth, the schedule and when you open the app.</string>
+    <string name="how_fence_title">Location</string>
+    <string name="how_fence">For location, RingSpot uses geofences from Google Play services. The app hands over a center and a radius once. After that, Android reports when you enter or leave the area. Android determines the position anyway, mainly using nearby Wi-Fi networks and cell towers. RingSpot itself never asks for your location.\n\nThese reports usually arrive 2 to 5 minutes later. A larger radius is detected more reliably, because everyday positioning is often only accurate to about 100 meters.\n\nIf a rule has Wi-Fi and location, it only ends when both report \"gone\". So a short Wi-Fi dropout does not switch, and leaving is detected even without mobile data.</string>
+    <string name="how_bt_title">Bluetooth</string>
+    <string name="how_bt">You choose from devices already paired with the phone. RingSpot does not scan for new devices. When a device connects or disconnects, Android sends a message that RingSpot receives without having to run.\n\nA disconnect only counts once the device has been gone for about a minute. If, for example, the car\'s hands-free system reconnects after a short engine stop, nothing happens. If you turn Bluetooth off completely, all devices count as disconnected right away.</string>
+    <string name="how_schedule_title">Schedule</string>
+    <string name="how_schedule">For all schedules together, RingSpot sets exactly one alarm for the next start or end time. It is an inexact alarm: Android may shift it by a few minutes and bundle it with other alarms so the phone wakes up less often. That is why times are shown with \"approx.\". After switching, RingSpot sets the next alarm.</string>
+    <string name="how_order_title">Several rules</string>
+    <string name="how_order">If a rule has several detections, one of them is normally enough. If you set the matching logic to \"And\" in the editor, the rule only applies while all of them match at the same time, for example the office Wi-Fi and working hours. The list then shows a + between the icons.\n\nIf several rules apply at the same time, the top one in the list wins. The others have lower priority until the top one ends. If, for example, \"Night\" is above \"Home\", the phone stays on Vibrate at night even when you are at home. To change the order, drag a rule up or down by the handle on the left. When no rule applies anymore, \"Outside all rules\" takes over.\n\nRingSpot only switches when a rule starts or ends. If you change the ringer mode yourself in between, it stays that way until the next change. If Do Not Disturb is on or the phone is on Silent, RingSpot does not switch.</string>
+    <string name="how_battery_title">Why your battery won\'t notice</string>
+    <string name="how_battery">RingSpot has no foreground service, no permanent notification, does not poll anything and never keeps the phone awake. All triggers are things Android handles anyway: network changes, Bluetooth connections, Play services positioning and alarms. RingSpot just hooks into them and is active for a fraction of a second per event. That is why the app hardly shows up in Android\'s battery usage.</string>
+    <string name="how_limits_title">Limits</string>
+    <string name="how_limits">• Location and schedule switch a few minutes late, not to the second.\n• If a rule only has Wi-Fi and you leave without mobile data, RingSpot only notices at the next other event or when you open the app. Adding a location closes this gap.\n• For Wi-Fi and location, the location permission must be set to \"Allow all the time\" and location must be on.\n• If the phone lies still for a long time, Android may run tasks a little later.\n• Some manufacturers stop apps more strictly than Android itself. Setting RingSpot\'s battery usage to \"Unrestricted\" then helps.\n• After a restart or update, RingSpot registers everything again.</string>
+    <string name="how_privacy_title">Privacy</string>
+    <string name="how_privacy">RingSpot has no internet access. Your rules, Wi-Fi names and places stay on the phone. RingSpot passes the location areas to Google Play services on your phone, which handle the positioning.</string>
+</resources>

@@ -1,0 +1,29 @@
+# Private - does not belong in the repository
+*BRIEFING*.md
+
+# Throwaway proof of concept (M0)
+poc/
+
+# Build
+.gradle/
+.kotlin/
+build/
+dist/
+captures/
+
+# Local configuration and OS files
+local.properties
+.idea/
+.vscode/
+.claude/
+*.iml
+Thumbs.db
+.DS_Store
+
+# Keys - the release key exists only as a GitHub secret
+*.jks
+*.keystore
+*.p12
+
+# Private search list of scripts/check-private.ps1 (your real Wi-Fi, place and device names)
+scripts/private-patterns.txt
