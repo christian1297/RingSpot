@@ -120,6 +120,7 @@
     <string name="fence_take_current">Aktuellen Standort übernehmen</string>
     <string name="fence_locating">Standort wird ermittelt …</string>
     <string name="fence_location_failed">Standort nicht verfügbar.</string>
+    <string name="location_permission_needed">Dafür fehlt die Berechtigung für den genauen Standort.</string>
     <string name="fence_coordinates">Koordinaten (Breite, Länge)</string>
     <string name="fence_radius">Radius: %1$d m</string>
 

@@ -122,6 +122,7 @@
     <string name="fence_take_current">Use current location</string>
     <string name="fence_locating">Getting location…</string>
     <string name="fence_location_failed">Location not available.</string>
+    <string name="location_permission_needed">This needs permission for precise location.</string>
     <string name="fence_coordinates">Coordinates (latitude, longitude)</string>
     <string name="fence_radius">Radius: %1$d m</string>
 

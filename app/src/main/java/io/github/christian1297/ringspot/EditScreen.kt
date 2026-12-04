@@ -131,6 +131,29 @@ fun EditScreen(ruleId: String?, onDone: () -> Unit) {
         }
     }
 
+    // Reading the Wi-Fi name and the current location need precise location. Asked here, when the
+    // user picks such an option; the warning cards only appear once a rule uses Wi-Fi or a place.
+    val msgLocationPermission = stringResource(R.string.location_permission_needed)
+    var afterLocation by remember { mutableStateOf<(() -> Unit)?>(null) }
+    val locationLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) {
+        val action = afterLocation
+        afterLocation = null
+        if (Device.hasFineLocation(context)) {
+            Arming.armAll(context)
+            action?.invoke()
+        } else {
+            message = msgLocationPermission
+        }
+    }
+
+    fun withLocation(action: () -> Unit) {
+        if (Device.hasFineLocation(context)) action()
+        else {
+            afterLocation = action
+            locationLauncher.launch(arrayOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION))
+        }
+    }
+
     fun locate(onFound: (Double, Double) -> Unit) {
         locating = true
         try {
@@ -323,18 +346,22 @@ fun EditScreen(ruleId: String?, onDone: () -> Unit) {
         Sheet.ADD -> ModalBottomSheet(onDismissRequest = { sheet = Sheet.NONE }, sheetState = sheetState) {
             SheetTitle(stringResource(R.string.detect_add_title))
             SheetOption(R.drawable.ic_wifi, stringResource(R.string.add_current_wifi), stringResource(R.string.add_current_wifi_desc)) {
-                val current = Device.currentSsid(context)
                 sheet = Sheet.NONE
-                if (current == null) message = msgWifi else if (ssids.none { Engine.sameSsid(it, current) }) ssids.add(current)
+                withLocation {
+                    val current = Device.currentSsid(context)
+                    if (current == null) message = msgWifi else if (ssids.none { Engine.sameSsid(it, current) }) ssids.add(current)
+                }
             }
             SheetOption(
                 R.drawable.ic_my_location,
                 stringResource(if (locating) R.string.fence_locating else R.string.add_current_location),
                 stringResource(R.string.add_current_location_desc),
             ) {
-                if (!locating) locate { lat, lon ->
-                    fence = Fence(lat, lon, fence?.radiusMeters ?: DEFAULT_RADIUS)
-                    sheet = Sheet.FENCE
+                if (!locating) withLocation {
+                    locate { lat, lon ->
+                        fence = Fence(lat, lon, fence?.radiusMeters ?: DEFAULT_RADIUS)
+                        sheet = Sheet.FENCE
+                    }
                 }
             }
             SheetOption(R.drawable.ic_bluetooth, stringResource(R.string.add_bluetooth), stringResource(R.string.add_bluetooth_desc)) {
@@ -381,7 +408,7 @@ fun EditScreen(ruleId: String?, onDone: () -> Unit) {
             FenceSheet(
                 initial = fence,
                 locating = locating,
-                onLocate = { set -> locate { lat, lon -> set(formatCoordinates(lat, lon)) } },
+                onLocate = { set -> withLocation { locate { lat, lon -> set(formatCoordinates(lat, lon)) } } },
                 onDone = { f ->
                     fence = f
                     sheet = Sheet.NONE
