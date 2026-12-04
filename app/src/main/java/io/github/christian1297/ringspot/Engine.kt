@@ -60,9 +60,21 @@ object Engine {
 
         val newWinner = winner(enabled, updated)
         val newWinnerName = newWinner?.let { byId.getValue(it).name }
-        var newState = state.copy(rules = updated, winner = newWinner, winnerName = newWinnerName, btConnected = btConnected)
+        val newWinnerMode = newWinner?.let { byId.getValue(it).modeAtPlace }
+        var newState = state.copy(
+            rules = updated, winner = newWinner, winnerName = newWinnerName, winnerMode = newWinnerMode, btConnected = btConnected,
+        )
 
-        if (newWinner == previousWinner) return Result(newState, Outcome.None, null)
+        if (newWinner == previousWinner) {
+            // Same rule, but its mode was changed in the editor: the new mode applies at once.
+            // Unknown old mode (state of an older version): nothing is switched.
+            val oldMode = state.winnerMode
+            if (newWinner == null || newWinnerMode == null || oldMode == null || oldMode == newWinnerMode) {
+                return Result(newState, Outcome.None, null)
+            }
+            if (blocked(ringer)) return Result(newState, Outcome.SkippedDoNotDisturb(newWinnerName.orEmpty()), null)
+            return Result(newState, Outcome.ModeChanged(newWinnerName.orEmpty(), newWinnerMode), newWinnerMode)
+        }
 
         // Entering: a rule that just became active is now the winner, or a rule above the one that
         // applied so far takes over (e.g. after the list was reordered) while that one is still active.

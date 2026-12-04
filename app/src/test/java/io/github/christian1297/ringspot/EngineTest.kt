@@ -346,4 +346,43 @@ class EngineTest {
         val res = run(s, Event.Reevaluate, vibrate, listOf(office), outside = OutsideAction.LOUD)
         assertEquals(Outcome.Left("Office", RingMode.LOUD), res.outcome)
     }
+
+    @Test
+    fun changingTheModeOfTheActiveRuleSetsItAtOnce() {
+        val s = run(EngineState(), Event.WifiConnected("WorkNet"), loud).state
+        assertEquals(RingMode.VIBRATE, s.winnerMode)
+        val edited = listOf(work.copy(modeAtPlace = RingMode.LOUD), home)
+        val res = run(s, Event.Reevaluate, vibrate, edited)
+        assertEquals(Outcome.ModeChanged("Work", RingMode.LOUD), res.outcome)
+        assertEquals(RingMode.LOUD, res.setMode)
+        assertEquals(RingMode.LOUD, res.state.winnerMode)
+        // Saved again without a change: nothing happens.
+        assertEquals(Outcome.None, run(res.state, Event.Reevaluate, loud, edited).outcome)
+    }
+
+    @Test
+    fun otherChangesOfTheActiveRuleDoNotSwitch() {
+        val s = run(EngineState(), Event.WifiConnected("WorkNet"), loud).state
+        // Changed by hand to loud, then only the name is edited: the user's choice stays.
+        val res = run(s, Event.Reevaluate, loud, listOf(work.copy(name = "Office"), home))
+        assertEquals(Outcome.None, res.outcome)
+        assertNull(res.setMode)
+    }
+
+    @Test
+    fun changedModeIsNotSetDuringDoNotDisturb() {
+        val s = run(EngineState(), Event.WifiConnected("WorkNet"), loud).state
+        val res = run(s, Event.Reevaluate, RingerSituation(RingMode.VIBRATE, doNotDisturb = true), listOf(work.copy(modeAtPlace = RingMode.LOUD), home))
+        assertEquals(Outcome.SkippedDoNotDisturb("Work"), res.outcome)
+        assertNull(res.setMode)
+    }
+
+    @Test
+    fun stateOfAnOlderVersionDoesNotSwitch() {
+        // Saved before winnerMode existed: unknown, so editing does not count as a change.
+        val s = run(EngineState(), Event.WifiConnected("WorkNet"), loud).state.copy(winnerMode = null)
+        val res = run(s, Event.Reevaluate, vibrate, listOf(work.copy(modeAtPlace = RingMode.LOUD), home))
+        assertEquals(Outcome.None, res.outcome)
+        assertEquals(RingMode.LOUD, res.state.winnerMode)
+    }
 }

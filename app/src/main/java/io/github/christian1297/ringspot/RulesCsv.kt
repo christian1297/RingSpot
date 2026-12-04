@@ -18,11 +18,11 @@ object RulesCsv {
 
     data class ImportResult(val rules: List<Rule>, val skipped: Int)
 
-    /** Limits against broken or foreign files (and Play services allow at most 100 geofences). */
-    const val MAX_RULES = 50
+    /** Limits against broken or foreign files; the same as in the editor ([Limits]). */
+    const val MAX_RULES = Limits.MAX_RULES
     const val MAX_FILE_BYTES = 1_000_000
-    private const val MAX_NAME = 60
-    private const val MAX_SSID = 32
+    private const val MAX_NAME = Limits.MAX_NAME
+    private const val MAX_SSID = Limits.MAX_SSID
 
     fun write(rules: List<Rule>): String {
         val sb = StringBuilder(BOM)

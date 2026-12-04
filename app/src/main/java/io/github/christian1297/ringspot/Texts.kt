@@ -60,6 +60,7 @@ object Texts {
         is Outcome.Fallback -> context.getString(R.string.event_fallback, o.leftRuleName, o.ruleName, mode(context, o.mode))
         is Outcome.LeftUnchanged -> context.getString(R.string.event_left_unchanged, o.ruleName)
         is Outcome.SkippedDoNotDisturb -> context.getString(R.string.event_skipped_dnd, o.ruleName)
+        is Outcome.ModeChanged -> context.getString(R.string.event_mode_changed, o.ruleName, mode(context, o.mode))
     }
 
     /** Rule names in [outcome]'s text, so the history can set them in bold. */
@@ -70,5 +71,6 @@ object Texts {
         is Outcome.Fallback -> listOf(o.leftRuleName, o.ruleName)
         is Outcome.LeftUnchanged -> listOf(o.ruleName)
         is Outcome.SkippedDoNotDisturb -> listOf(o.ruleName)
+        is Outcome.ModeChanged -> listOf(o.ruleName)
     }
 }

@@ -12,11 +12,12 @@
     <string name="event_fallback">%1$s beendet, %2$s aktiv → %3$s</string>
     <string name="event_left_unchanged">%1$s beendet, nichts geändert</string>
     <string name="event_skipped_dnd">%1$s: „Nicht stören“ aktiv, nicht umgeschaltet</string>
+    <string name="event_mode_changed">%1$s geändert → %2$s</string>
 
     <string name="channel_switched">Umgeschaltet</string>
     <string name="channel_not_switched">Nicht umgeschaltet</string>
     <string name="channel_problems">Probleme</string>
-    <string name="problem_location_off">Standort ist aus. Automatik pausiert.</string>
+    <string name="problem_location_off">Standort ist aus. WLAN und Orte schalten nicht.</string>
 
     <string name="automation">Automatik</string>
     <string name="automation_on_desc">Schaltet nach deinen Regeln automatisch um</string>
@@ -31,10 +32,14 @@
     <string name="outside_hint">Gilt, wenn keine Regel zutrifft.</string>
     <string name="status_none">Gerade ist keine Regel aktiv</string>
     <string name="status_off">Automatik ist aus</string>
-    <string name="warn_location_permission">Standortzugriff fehlt. Ohne ihn keine WLAN- und Ortserkennung.</string>
-    <string name="warn_background">„Immer zulassen“ fehlt. Automatik läuft nur bei offener App.</string>
-    <string name="warn_location_off">Standort ist aus. Automatik pausiert.</string>
-    <string name="warn_fence_unavailable">Ortserkennung nicht verfügbar. Orte reagieren gerade nicht.</string>
+    <string name="warn_location_permission_title">Standortzugriff fehlt</string>
+    <string name="warn_location_permission">WLAN und Orte schalten nicht.</string>
+    <string name="warn_background_title">„Immer\u00A0zulassen“ fehlt</string>
+    <string name="warn_background">Schaltet nur bei offener App.</string>
+    <string name="warn_location_off_title">Standort ist aus</string>
+    <string name="warn_location_off">WLAN und Orte schalten nicht.</string>
+    <string name="warn_fence_unavailable_title">Orte nicht verfügbar</string>
+    <string name="warn_fence_unavailable">Orte schalten gerade nicht.</string>
     <string name="action_retry">Erneut versuchen</string>
     <string name="action_allow">Erlauben</string>
     <string name="action_open_settings">Einstellungen öffnen</string>
@@ -156,7 +161,8 @@
     <string name="bt_unnamed">Unbenanntes Gerät</string>
     <string name="bt_permission">Für die Liste der gekoppelten Geräte braucht RingSpot die Freigabe „Geräte in der Nähe“.</string>
     <string name="bt_row_sub">Bluetooth-Gerät verbunden</string>
-    <string name="warn_bluetooth">„Geräte in der Nähe“ fehlt. Bluetooth-Regeln gehen nicht.</string>
+    <string name="warn_bluetooth_title">„Geräte\u00A0in\u00A0der\u00A0Nähe“ fehlt</string>
+    <string name="warn_bluetooth">Bluetooth-Regeln schalten nicht.</string>
     <string name="detect_bluetooth">Bluetooth</string>
     <string name="detect_schedule">Zeitplan</string>
     <string name="schedule_from">Von</string>
@@ -182,7 +188,7 @@
     <string name="history_menu">Verlauf-Optionen</string>
     <string name="history_show_all">Alle Ereignisse zeigen</string>
     <string name="details_none">Keine Details gespeichert.</string>
-    <string name="details_fence_unavailable">Die Play-Dienste melden die Orte als nicht verfügbar, meist weil der Standort ausgeschaltet ist. Sobald er wieder an ist, meldet RingSpot die Orte neu an.</string>
+    <string name="details_fence_unavailable">Die Play-Dienste melden die Orte als nicht verfügbar, meist weil der Standort ausgeschaltet ist. Beim nächsten Öffnen der App meldet RingSpot sie neu an.</string>
     <string name="details_fence_failed">Die Play-Dienste haben die Anmeldung der Orte abgelehnt. Auf der Startseite steht dann „Erneut versuchen“.</string>
     <string name="details_check_yes">%1$s ja</string>
     <string name="details_check_no">%1$s nein</string>
@@ -195,7 +201,8 @@
     <string name="details_h_rules">Regeln</string>
     <string name="details_late">%1$d Min. verspätet.</string>
     <string name="details_caught_up">Nachgeholt: Das Ereignis selbst kam nicht an, erst eine spätere Prüfung hat den Wechsel bemerkt (z. B. weil Android die App schlafen gelegt hat).</string>
-    <string name="warn_restricted">Akku-Nutzung „Eingeschränkt“. Schaltungen kommen spät oder gar nicht.</string>
+    <string name="warn_restricted_title">Akku-Nutzung eingeschränkt</string>
+    <string name="warn_restricted">Schaltet spät oder gar nicht.</string>
     <string name="trigger_wifi_connected">WLAN verbunden</string>
     <string name="trigger_wifi_lost">WLAN getrennt</string>
     <string name="trigger_fence_entered">Ort betreten</string>
@@ -260,4 +267,10 @@
     <string name="how_limits">• Standort und Zeitplan schalten einige Minuten später, nicht auf die Sekunde.\n• Hat eine Regel nur WLAN und du gehst ohne mobile Daten weg, merkt RingSpot das erst beim nächsten anderen Ereignis oder beim Öffnen der App. Ein zusätzlicher Standort schließt diese Lücke.\n• Ein WLAN ohne Internet (Auto, Drucker) meldet Android beim Verlassen nicht. Solange es für eine Regel zählt, prüft RingSpot etwa alle 15 Minuten nach. Das Verlassen fällt also bis zu 15 Minuten später auf.\n• Für WLAN und Standort muss die Standort-Berechtigung auf „Immer zulassen“ stehen und der Standort eingeschaltet sein.\n• Liegt das Handy lange unbewegt, darf Android Aufgaben etwas später ausführen.\n• Manche Hersteller beenden Apps strenger als Android selbst. Dann hilft es, für RingSpot die Akkunutzung auf „Nicht eingeschränkt“ zu stellen.\n• Nach einem Neustart oder Update meldet RingSpot alles neu an.</string>
     <string name="how_privacy_title">Datenschutz</string>
     <string name="how_privacy">RingSpot hat keinen Internetzugriff. Deine Regeln, WLAN-Namen und Orte bleiben auf dem Handy. Die Bereiche für den Standort übergibt RingSpot an die Google-Play-Dienste auf deinem Handy, die die Ortung durchführen.</string>
+    <plurals name="error_too_many_rules">
+        <item quantity="one">Höchstens %1$d Regel.</item>
+        <item quantity="other">Höchstens %1$d Regeln.</item>
+    </plurals>
+    <string name="override_skipped_text">„Nicht stören“ war an. Die Regel „%1$s“ würde %2$s einstellen. RingSpot schaltet erst beim nächsten Wechsel wieder selbst.</string>
+    <string name="override_skipped_title">Nicht umgeschaltet</string>
 </resources>

@@ -300,8 +300,10 @@ object Arming {
                         Store(context).geofenceUnavailable = true
                     }
             } catch (e: SecurityException) {
+                // Permission taken away in between: same warning card as any other refusal.
                 Log.w(TAG, "Geofences not added", e)
                 Processor.problem(context, Trigger.FENCE_FAILED)
+                Store(context).geofenceUnavailable = true
             }
         }
     }

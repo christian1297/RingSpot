@@ -169,10 +169,15 @@ verbundenen Bluetooth-Geräte und `modeBefore` (Modus vor der ersten Regel, für
 - **Abschalten oder Löschen** der geltenden Regel zählt wie ihr Ende. Entfernt man im Editor eine
   Erkennung, zählt deren letzter Stand nicht mehr. Nach jedem Speichern, Sortieren, Ein- und
   Ausschalten wird neu bewertet. Ausgeschaltete Regeln sind komplett abgemeldet.
+- **Modus der geltenden Regel geändert:** Stellt man im Editor den Modus der Regel um, die gerade
+  gilt, wird der neue Modus sofort gesetzt (Verlauf: „Arbeit geändert → Laut“). Dafür merkt sich der
+  Zustand den Modus der geltenden Regel (`winnerMode`). Andere Änderungen an ihr schalten nichts.
 - Ausschalten der Automatik meldet alles ab und vergisst den Zustand; der Verlauf bleibt.
 - **Von Hand überstimmt:** Weicht der echte Klingelmodus vom Modus der geltenden Regel ab (auch Lautlos
   oder „Nicht stören“), zeigt die Statuskarte „Von Hand geändert“ (bzw. „Nicht stören ist an“) und dass
-  RingSpot erst beim nächsten Wechsel wieder schaltet. Die Regel bekommt das Abzeichen „überstimmt“ und
+  RingSpot erst beim nächsten Wechsel wieder schaltet. Hat RingSpot wegen „Nicht stören“ nicht
+  umgeschaltet (letzte Schaltung „nicht umgeschaltet“), steht dort „Nicht umgeschaltet“ statt
+  „Von Hand geändert“. Die Regel bekommt das Abzeichen „überstimmt“ und
   einen gestrichelten Rahmen. Ein Knopf stellt den Regelmodus wieder her, aber nur zwischen Laut und
   Vibration (Lautlos und „Nicht stören“ beenden darf nur eine App mit Zugriff auf „Nicht stören“).
   Reiner Vergleich beim Anzeigen, nichts wird gespeichert.
@@ -249,7 +254,7 @@ außer für System-Broadcasts.
 
 | Art | Beispiel | Standard |
 |---|---|---|
-| **Umgeschaltet** | „Arbeit aktiv → Vibration“, verschwindet nach 1 Minute | an |
+| **Umgeschaltet** | „Arbeit aktiv → Vibration“, verschwindet nach 1 Minute; nur wenn sich der Modus wirklich geändert hat | an |
 | **Nicht umgeschaltet** | „Nicht stören“ oder lautlos war aktiv | aus |
 | **Probleme** | Standort ausgeschaltet, Hintergrund-Standort fehlt | an |
 
@@ -273,8 +278,10 @@ außer für System-Broadcasts.
 **Startseite** (von oben):
 - **Statuskarte:** Modus groß mit Symbol, geltende Regel „· seit HH:MM“, „Danach: …“ (nächste aktive
   Regel darunter oder „Außerhalb aller Regeln“), Schalter „Automatik“.
-- **Warnkarten** bei Problemen: kurzer Text, Knopf darunter (Erlauben, Einstellungen öffnen,
-  Einschalten, Erneut versuchen). Standort-Karten nur, wenn eine Regel WLAN oder einen Ort nutzt.
+- **Warnkarten** bei Problemen: kurzer Titel (das Problem, z. B. „Standort ist aus“), darunter eine
+  kurze Zeile mit der Folge („WLAN und Orte schalten nicht.“), Knopf darunter (Erlauben,
+  Einstellungen öffnen, Einschalten, Erneut versuchen). Ausgewogene Zeilenumbrüche ohne Silbentrennung;
+  Begriffe in Anführungszeichen werden nicht umbrochen. Standort-Karten nur, wenn eine Regel WLAN oder einen Ort nutzt.
 - **Verlauf** (8.1).
 - **„Deine Regeln“** mit Hinweis „Nach Priorität“; je Regel eine Karte: Griff, Symbol, Name, Abzeichen
   („aktiv“, „nachrangig“, „überstimmt“), Erkennungs-Symbole, Modus, Zeitfenster-Zeile, Schalter.
@@ -291,13 +298,14 @@ sichern (8.2), Über mit „So funktioniert RingSpot“ (Technik je Erkennung, A
 einfacher Sprache) und Lizenzen.
 
 **Gestaltung:** Material 3 mit Farben aus dem Systemthema (Laut = Hauptfarbe, Vibration =
-Akzentfarbe, eigene Farben nur als Rückfall). Regel-Karte und „+ Regel“ wachsen in den Editor
+Akzentfarbe; ab Android 12 immer vorhanden, daher keine eigene Palette). Regel-Karte und „+ Regel“ wachsen in den Editor
 (Container-Transform), Einstellungen mit Shared Axis X, Predictive Back; Inhalte animieren weich.
 Texte in der App so kurz wie möglich, ohne Gedankenstriche als Satzzeichen.
 
 ### 8.1 Verlauf
 - Gespeichert: die **letzten 50 Schaltungen** lokal. Dazu getrennt die letzten 50 Ereignisse ohne
-  Wechsel und Probleme; gleiche Einträge unter den letzten fünf ersetzen den älteren.
+  Wechsel und Probleme; gleiche Einträge unter den letzten fünf ersetzen den älteren. Ein beschädigter
+  Eintrag wird beim Lesen übersprungen, der Rest bleibt.
 - **Zugeklappt:** „Verlauf“ und „N Schaltungen heute“, rechts ⋮ und Pfeil. Die letzte Schaltung steht
   schon in der Statuskarte und wird nicht wiederholt. Beim Öffnen der App immer zugeklappt.
 - **Ausgeklappt:** alle Einträge, neueste oben, höchstens **40 % der Bildschirmhöhe**. Gescrollt wird in
@@ -340,7 +348,8 @@ Texte in der App so kurz wie möglich, ohne Gedankenstriche als Satzzeichen.
 - Nur Regeln: kein Verlauf, kein Zustand, keine Einstellungen, nicht „Außerhalb aller Regeln“.
 - **Schutz:** Zellen, die mit `= + - @`, Tab oder CR beginnen, bekommen beim Export ein Hochkomma (sonst Formel im
   Tabellenprogramm), beim Import wird es entfernt. Höchstens 1 MB und 50 Regeln je Datei, Namen bis 60,
-  WLAN-Namen bis 32 Zeichen. Alle Zeilenenden (CRLF, LF, CR) werden gelesen.
+  WLAN-Namen bis 32 Zeichen. Dieselben Grenzen gelten im Editor (`Limits` in `Model.kt`): höchstens
+  50 Regeln, Namen bis 60, WLAN-Namen bis 32 Zeichen, Gerätenamen werden auf 60 Zeichen gekürzt. Alle Zeilenenden (CRLF, LF, CR) werden gelesen.
 
 ---
 

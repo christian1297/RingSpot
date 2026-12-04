@@ -20,25 +20,24 @@ object Notifier {
 
     enum class Problem { LOCATION_OFF }
 
-    // Channels only need to be created once per process; recreating them is harmless but wasted work.
-    @Volatile private var channelsReady = false
-
+    // Created again before every notification: cheap, and it updates the channel names after the
+    // user changed the language (an existing channel keeps its settings, only the name changes).
     fun ensureChannels(context: Context) {
-        if (channelsReady) return
         val nm = context.getSystemService(NotificationManager::class.java)
         nm.createNotificationChannels(listOf(
             NotificationChannel(CH_SWITCHED, context.getString(R.string.channel_switched), NotificationManager.IMPORTANCE_LOW),
             NotificationChannel(CH_NOT_SWITCHED, context.getString(R.string.channel_not_switched), NotificationManager.IMPORTANCE_LOW),
             NotificationChannel(CH_PROBLEMS, context.getString(R.string.channel_problems), NotificationManager.IMPORTANCE_DEFAULT),
         ))
-        channelsReady = true
     }
 
-    fun outcome(context: Context, outcome: Outcome) {
+    /** [changed]: the ringer really changed. A rule whose mode was already set is no "switched" notification. */
+    fun outcome(context: Context, outcome: Outcome, changed: Boolean) {
         val settings = Store(context).notify
         if (!settings.enabled || !Device.hasNotificationPermission(context)) return
         val text = Texts.outcome(context, outcome) ?: return
-        val switched = outcome is Outcome.Entered || outcome is Outcome.Left || outcome is Outcome.Fallback
+        val switched = changed && (outcome is Outcome.Entered || outcome is Outcome.Left ||
+            outcome is Outcome.Fallback || outcome is Outcome.ModeChanged)
         val notSwitched = outcome is Outcome.SkippedDoNotDisturb
         when {
             switched && settings.switched -> post(context, CH_SWITCHED, ID_EVENT, text, timeoutMs = 60_000)

@@ -115,6 +115,12 @@ data class EngineState(
     val winnerName: String? = null,
     /** Ringer mode before the first rule became active (for [OutsideAction.PREVIOUS]); null = silent/unknown. */
     val modeBefore: RingMode? = null,
+    /**
+     * Mode of [winner] when it was last evaluated. If the user edits the mode of the rule that applies,
+     * the new mode is set at once (otherwise the status would wrongly show "changed manually").
+     * null = unknown (state from an older version): then nothing is switched.
+     */
+    val winnerMode: RingMode? = null,
     /** Addresses of the Bluetooth devices currently connected (only those used in rules matter). */
     val btConnected: Set<String> = emptySet(),
 )
@@ -163,4 +169,15 @@ sealed interface Outcome {
     data class Fallback(val leftRuleName: String, val ruleName: String, val mode: RingMode) : Outcome
     data class LeftUnchanged(val ruleName: String) : Outcome
     data class SkippedDoNotDisturb(val ruleName: String) : Outcome
+
+    /** The mode of the rule that applies was changed in the editor and is now set. */
+    data class ModeChanged(val ruleName: String, val mode: RingMode) : Outcome
+}
+
+/** Limits shared by the editor and the CSV import (and Play services allow at most 100 geofences). */
+object Limits {
+    const val MAX_RULES = 50
+    const val MAX_NAME = 60
+    /** Wi-Fi names have at most 32 bytes. */
+    const val MAX_SSID = 32
 }

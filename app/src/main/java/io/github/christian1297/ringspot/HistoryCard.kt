@@ -93,7 +93,8 @@ fun HistoryCard(history: List<LastEvent>, quiet: List<LastEvent>, open: Boolean,
     val maxHeight = with(LocalDensity.current) { (LocalWindowInfo.current.containerSize.height * 0.4f).toDp() }
     var showAll by rememberSaveable { mutableStateOf(false) }
     var menu by rememberSaveable { mutableStateOf(false) }
-    var expanded by rememberSaveable { mutableStateOf<Long?>(null) }
+    // Key of the open entry: time plus content, so two entries of the same millisecond stay apart.
+    var expanded by rememberSaveable { mutableStateOf<String?>(null) }
     val entries = if (showAll) (history + quiet).sortedByDescending { it.timeMillis } else history
     val canOpen = entries.isNotEmpty()
     val today = remember(history) {
@@ -101,7 +102,9 @@ fun HistoryCard(history: List<LastEvent>, quiet: List<LastEvent>, open: Boolean,
         val date = java.time.LocalDate.now(zone)
         history.count { Instant.ofEpochMilli(it.timeMillis).atZone(zone).toLocalDate() == date }
     }
-    fun tap(e: LastEvent) { expanded = if (expanded == e.timeMillis) null else e.timeMillis }
+    // toString: stable across restarts (enum hash codes are not).
+    fun key(e: LastEvent) = "${e.timeMillis}:${e.toString().hashCode()}"
+    fun tap(e: LastEvent) { expanded = if (expanded == key(e)) null else key(e) }
     Card(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(20.dp),
@@ -176,7 +179,7 @@ fun HistoryCard(history: List<LastEvent>, quiet: List<LastEvent>, open: Boolean,
                                 Box(Modifier.width(28.dp).padding(top = 2.dp)) { EntryIcon(e) }
                                 EntryText(context, e, Modifier.weight(1f))
                             }
-                            AnimatedVisibility(expanded == e.timeMillis, enter = expandVertically(motionSpec()) + fadeIn(motionSpec()), exit = shrinkVertically(motionSpec()) + fadeOut(motionSpec())) {
+                            AnimatedVisibility(expanded == key(e), enter = expandVertically(motionSpec()) + fadeIn(motionSpec()), exit = shrinkVertically(motionSpec()) + fadeOut(motionSpec())) {
                                 DetailsBox(context, e, Modifier.padding(start = 28.dp, top = 6.dp))
                             }
                         }
@@ -487,14 +490,27 @@ private fun quietSummary(context: Context, d: EventDetails): String = when {
     else -> context.getString(R.string.quiet_nothing, triggerText(context, d))
 }
 
-/** [text] with every occurrence of [names] in bold, so rule names stand out from the rest. */
-private fun boldNames(text: String, names: List<String>): AnnotatedString = buildAnnotatedString {
-    append(text)
+/**
+ * [text] with [names] in bold, so rule names stand out from the rest. Only whole words: a rule
+ * named "Bü" does not make the "Bü" in "Büro" bold.
+ */
+internal fun boldRanges(text: String, names: List<String>): List<IntRange> {
+    fun isWordChar(c: Char) = c.isLetterOrDigit()
+    val ranges = mutableListOf<IntRange>()
     names.filter { it.isNotBlank() }.distinct().forEach { name ->
         var i = text.indexOf(name)
         while (i >= 0) {
-            addStyle(SpanStyle(fontWeight = FontWeight.SemiBold), i, i + name.length)
-            i = text.indexOf(name, i + name.length)
+            val end = i + name.length
+            val startsWord = i == 0 || !isWordChar(text[i - 1]) || !isWordChar(name.first())
+            val endsWord = end == text.length || !isWordChar(text[end]) || !isWordChar(name.last())
+            if (startsWord && endsWord) ranges += i until end
+            i = text.indexOf(name, end)
         }
     }
+    return ranges
+}
+
+private fun boldNames(text: String, names: List<String>): AnnotatedString = buildAnnotatedString {
+    append(text)
+    boldRanges(text, names).forEach { addStyle(SpanStyle(fontWeight = FontWeight.SemiBold), it.first, it.last + 1) }
 }

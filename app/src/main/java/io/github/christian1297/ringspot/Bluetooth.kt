@@ -14,6 +14,7 @@ import android.content.pm.PackageManager
 import java.util.Collections
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
+import java.util.concurrent.atomic.AtomicBoolean
 
 /** Paired devices and their connection state (SPEC 2.4). No scan, no location. */
 object Bluetooth {
@@ -35,7 +36,7 @@ object Bluetooth {
             val adapter = context.getSystemService(BluetoothManager::class.java)?.adapter ?: return emptyList()
             val unnamed = context.getString(R.string.bt_unnamed)
             adapter.bondedDevices.orEmpty()
-                .map { BtDevice(it.address, it.alias ?: it.name ?: unnamed) }
+                .map { BtDevice(it.address, (it.alias ?: it.name ?: unnamed).take(Limits.MAX_NAME)) }
                 .sortedBy { it.name.lowercase() }
         } catch (_: SecurityException) {
             emptyList()
@@ -67,15 +68,18 @@ object Bluetooth {
         val adapter = context.getSystemService(BluetoothManager::class.java)?.adapter ?: return emptySet()
         val found = Collections.synchronizedSet(mutableSetOf<String>())
         val latch = CountDownLatch(PROFILES.size)
+        // Set once the wait is over: a proxy that connects later is only closed, not queried any more.
+        val finished = AtomicBoolean(false)
         for (profile in PROFILES) {
             val requested = try {
                 adapter.getProfileProxy(context, object : BluetoothProfile.ServiceListener {
                     override fun onServiceConnected(p: Int, proxy: BluetoothProfile) {
                         try {
-                            proxy.connectedDevices.forEach { found += it.address }
+                            if (!finished.get()) proxy.connectedDevices.forEach { found += it.address }
                         } catch (_: SecurityException) {
                         } finally {
-                            adapter.closeProfileProxy(p, proxy)
+                            // Every proxy is closed here, also one that arrives after the timeout.
+                            runCatching { adapter.closeProfileProxy(p, proxy) }
                             latch.countDown()
                         }
                     }
@@ -88,6 +92,7 @@ object Bluetooth {
             if (!requested) latch.countDown()
         }
         latch.await(2, TimeUnit.SECONDS)
+        finished.set(true)
         return found.toSet() + gattConnected(context)
     }
 

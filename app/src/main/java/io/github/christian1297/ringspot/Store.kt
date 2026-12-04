@@ -64,10 +64,7 @@ class Store(context: Context) {
 
     /** Newest first, at most [HISTORY_SIZE] entries. */
     val history: List<LastEvent>
-        get() = runCatching {
-            val a = JSONArray(prefs.getString(KEY_HISTORY, "[]"))
-            (0 until a.length()).map { i -> entryFromJson(a.getJSONObject(i)) }
-        }.getOrDefault(emptyList())
+        get() = entriesFromJson(prefs.getString(KEY_HISTORY, "[]"))
 
     fun addHistory(event: LastEvent) {
         val list = (listOf(event) + history).take(HISTORY_SIZE)
@@ -80,10 +77,7 @@ class Store(context: Context) {
      * at each app start) replaces it, so routine checks do not push older entries out.
      */
     val quietEvents: List<LastEvent>
-        get() = runCatching {
-            val a = JSONArray(prefs.getString(KEY_QUIET, "[]"))
-            (0 until a.length()).map { i -> entryFromJson(a.getJSONObject(i)) }
-        }.getOrDefault(emptyList())
+        get() = entriesFromJson(prefs.getString(KEY_QUIET, "[]"))
 
     fun addQuiet(event: LastEvent) {
         val old = quietEvents
@@ -161,6 +155,7 @@ class Store(context: Context) {
             s.winner?.let { put("winner", it) }
             s.winnerName?.let { put("winnerName", it) }
             s.modeBefore?.let { put("before", it.name) }
+            s.winnerMode?.let { put("winnerMode", it.name) }
             put("bt", JSONArray(s.btConnected.toList()))
             put("rules", JSONObject().apply {
                 s.rules.forEach { (id, r) ->
@@ -180,10 +175,17 @@ class Store(context: Context) {
                 },
                 winner = o.optString("winner").takeIf { it.isNotEmpty() },
                 winnerName = o.optString("winnerName").takeIf { it.isNotEmpty() },
-                modeBefore = o.optString("before").takeIf { it.isNotEmpty() }?.let { RingMode.valueOf(it) },
+                modeBefore = o.optString("before").takeIf { it.isNotEmpty() }?.let { runCatching { RingMode.valueOf(it) }.getOrNull() },
+                winnerMode = o.optString("winnerMode").takeIf { it.isNotEmpty() }?.let { runCatching { RingMode.valueOf(it) }.getOrNull() },
                 btConnected = (0 until bt.length()).map { bt.getString(it) }.toSet(),
             )
         }
+
+        // One damaged entry is skipped instead of losing the whole list (like [rulesFromJson]).
+        private fun entriesFromJson(text: String?): List<LastEvent> = runCatching {
+            val a = JSONArray(text ?: "[]")
+            (0 until a.length()).mapNotNull { i -> runCatching { entryFromJson(a.getJSONObject(i)) }.getOrNull() }
+        }.getOrDefault(emptyList())
 
         private fun entryFromJson(o: JSONObject) =
             LastEvent(o.getLong("t"), outcomeFromJson(o), o.optJSONObject("d")?.let { EventLog.fromJson(it) })
@@ -204,18 +206,20 @@ class Store(context: Context) {
                 is Outcome.Fallback -> put("k", "fallback").put("left", o.leftRuleName).put("rule", o.ruleName).put("mode", o.mode.name)
                 is Outcome.LeftUnchanged -> put("k", "left_unchanged").put("rule", o.ruleName)
                 is Outcome.SkippedDoNotDisturb -> put("k", "dnd").put("rule", o.ruleName)
+                is Outcome.ModeChanged -> put("k", "mode_changed").put("rule", o.ruleName).put("mode", o.mode.name)
             }
         }
 
         private fun outcomeFromJson(o: JSONObject): Outcome {
             val rule = o.optString("rule")
-            val mode = o.optString("mode").takeIf { it.isNotEmpty() }?.let { RingMode.valueOf(it) } ?: RingMode.LOUD
+            val mode = o.optString("mode").let { m -> runCatching { RingMode.valueOf(m) }.getOrNull() } ?: RingMode.LOUD
             return when (o.getString("k")) {
                 "entered" -> Outcome.Entered(rule, mode)
                 "left" -> Outcome.Left(rule, mode)
                 "fallback" -> Outcome.Fallback(o.optString("left"), rule, mode)
                 "left_unchanged" -> Outcome.LeftUnchanged(rule)
                 "dnd" -> Outcome.SkippedDoNotDisturb(rule)
+                "mode_changed" -> Outcome.ModeChanged(rule, mode)
                 else -> Outcome.None
             }
         }

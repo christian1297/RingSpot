@@ -74,6 +74,7 @@ import androidx.compose.ui.res.stringArrayResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.dp
@@ -122,6 +123,7 @@ fun EditScreen(ruleId: String?, onDone: () -> Unit) {
     val msgWifi = stringResource(R.string.wifi_not_readable)
     val msgLocation = stringResource(R.string.fence_location_failed)
     val msgPlace = stringResource(R.string.error_place)
+    val msgTooMany = pluralStringResource(R.plurals.error_too_many_rules, Limits.MAX_RULES, Limits.MAX_RULES)
 
     val msgBluetooth = stringResource(R.string.bt_permission)
     val btLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
@@ -178,6 +180,8 @@ fun EditScreen(ruleId: String?, onDone: () -> Unit) {
         when {
             name.isBlank() -> nameError = true
             ssids.isEmpty() && fence == null && devices.isEmpty() && schedule == null -> message = msgPlace
+            // Same limit as the import; the list also checks it before a new rule is opened.
+            original == null && store.rules.let { r -> r.none { it.id == newId } && r.size >= Limits.MAX_RULES } -> message = msgTooMany
             else -> {
                 val rule = Rule(
                     id = original?.id ?: newId,
@@ -257,7 +261,7 @@ fun EditScreen(ruleId: String?, onDone: () -> Unit) {
                 Spacer(Modifier.width(16.dp))
                 OutlinedTextField(
                     value = name,
-                    onValueChange = { name = it; nameError = false },
+                    onValueChange = { name = it.take(Limits.MAX_NAME); nameError = false },
                     singleLine = true,
                     isError = nameError,
                     supportingText = if (nameError) ({ Text(stringResource(R.string.error_name)) }) else null,
@@ -390,7 +394,7 @@ fun EditScreen(ruleId: String?, onDone: () -> Unit) {
                 text = {
                     Column {
                         OutlinedTextField(
-                            value = text, onValueChange = { text = it }, singleLine = true,
+                            value = text, onValueChange = { text = it.take(Limits.MAX_SSID) }, singleLine = true,
                             label = { Text(stringResource(R.string.wifi_name)) }, modifier = Modifier.fillMaxWidth(),
                         )
                         Spacer(Modifier.height(8.dp))

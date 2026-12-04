@@ -64,6 +64,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.TopAppBar
@@ -83,12 +84,15 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.Hyphens
+import androidx.compose.ui.text.style.LineBreak
 import androidx.compose.ui.unit.dp
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -102,7 +106,8 @@ fun MainScreen(tick: Int, onRefresh: () -> Unit, onEdit: (String?) -> Unit, onSe
     val state = remember(tick) { store.engineState }
     val history = remember(tick) { store.history }
     val quiet = remember(tick) { store.quietEvents }
-    val last = history.firstOrNull()
+    // A changed mode of the active rule does not end its "since".
+    val last = history.firstOrNull { it.outcome !is Outcome.ModeChanged }
     var historyOpen by rememberSaveable { mutableStateOf(false) }
     val btMissing = remember(tick) { rules.any { it.enabled && it.bluetooth.isNotEmpty() } && !Bluetooth.hasPermission(context) }
     val ringer = remember(tick) { Device.ringer(context) }
@@ -115,12 +120,15 @@ fun MainScreen(tick: Int, onRefresh: () -> Unit, onEdit: (String?) -> Unit, onSe
     }
     val outside = remember(tick) { store.outside }
     var outsideSheet by rememberSaveable { mutableStateOf(false) }
+    var tooMany by rememberSaveable { mutableStateOf(false) }
     val activeId = if (automation) Engine.winner(rules, state.rules) else null
     val activeIds = if (automation) rules.filter { it.isActive(state.rules[it.id]) }.mapTo(HashSet()) { it.id } else emptySet()
     val activeRule = rules.firstOrNull { it.id == activeId }
     // Changed by hand while a rule applies (also silent or Do Not Disturb): live comparison, nothing
     // is stored. RingSpot switches again only at the next change of the rules (SPEC 3.2).
     val overridden = activeRule != null && (ringer.doNotDisturb || ringer.mode != activeRule.modeAtPlace)
+    // RingSpot did not switch to the active rule because of Do Not Disturb: not "changed manually".
+    val skipped = activeRule != null && (history.firstOrNull()?.outcome as? Outcome.SkippedDoNotDisturb)?.ruleName == activeRule.name
 
     // Order = priority (SPEC 3.2). While dragging, the new order is only shown; it is saved on drop.
     val listState = rememberLazyListState()
@@ -199,7 +207,8 @@ fun MainScreen(tick: Int, onRefresh: () -> Unit, onEdit: (String?) -> Unit, onSe
         },
         floatingActionButton = {
             ExtendedFloatingActionButton(
-                onClick = { onEdit(null) },
+                // Same limit as the import (SPEC 8.2).
+                onClick = { if (rules.size >= Limits.MAX_RULES) tooMany = true else onEdit(null) },
                 modifier = Modifier.sharedContainer(ruleKey(null), RoundedCornerShape(16.dp)),
                 icon = { Icon(painterResource(R.drawable.ic_add), null) },
                 text = { Text(stringResource(R.string.add_place)) },
@@ -218,6 +227,7 @@ fun MainScreen(tick: Int, onRefresh: () -> Unit, onEdit: (String?) -> Unit, onSe
                     ringer = ringer,
                     activeRule = activeRule,
                     overridden = overridden,
+                    skipped = skipped,
                     afterwards = afterwards(context, rules, activeId, activeIds, outside),
                     last = last,
                     // The ringer receiver of MainActivity refreshes the screen after the change.
@@ -235,34 +245,34 @@ fun MainScreen(tick: Int, onRefresh: () -> Unit, onEdit: (String?) -> Unit, onSe
                 Box(Modifier.animateItem()) { HistoryCard(history, quiet, historyOpen) { historyOpen = !historyOpen } }
             }
             if (btMissing) item(key = "warn_bt") {
-                WarningCard(Modifier.animateItem(), stringResource(R.string.warn_bluetooth), stringResource(R.string.action_allow)) {
+                WarningCard(Modifier.animateItem(), stringResource(R.string.warn_bluetooth_title), stringResource(R.string.warn_bluetooth), stringResource(R.string.action_allow)) {
                     btLauncher.launch(Manifest.permission.BLUETOOTH_CONNECT)
                 }
             }
             // Location only matters for rules with Wi-Fi or a place (like Bluetooth, SPEC 5).
             val needsLocation = rules.any { it.enabled && (it.usesWifi || it.fence != null) }
             if (needsLocation && !fine) item(key = "warn_fine") {
-                WarningCard(Modifier.animateItem(), stringResource(R.string.warn_location_permission), stringResource(R.string.action_allow)) {
+                WarningCard(Modifier.animateItem(), stringResource(R.string.warn_location_permission_title), stringResource(R.string.warn_location_permission), stringResource(R.string.action_allow)) {
                     fineLauncher.launch(arrayOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION))
                 }
             } else if (needsLocation && !background) item(key = "warn_bg") {
-                WarningCard(Modifier.animateItem(), stringResource(R.string.warn_background), stringResource(R.string.action_open_settings)) {
+                WarningCard(Modifier.animateItem(), stringResource(R.string.warn_background_title), stringResource(R.string.warn_background), stringResource(R.string.action_open_settings)) {
                     backgroundAskedAt = System.currentTimeMillis()
                     backgroundLauncher.launch(Manifest.permission.ACCESS_BACKGROUND_LOCATION)
                 }
             }
             if (needsLocation && !locationOn) item(key = "warn_off") {
-                WarningCard(Modifier.animateItem(), stringResource(R.string.warn_location_off), stringResource(R.string.action_turn_on)) {
+                WarningCard(Modifier.animateItem(), stringResource(R.string.warn_location_off_title), stringResource(R.string.warn_location_off), stringResource(R.string.action_turn_on)) {
                     context.startActivity(Intent(Settings.ACTION_LOCATION_SOURCE_SETTINGS))
                 }
             } else if (needsLocation && fine && background && fenceUnavailable) item(key = "warn_fence") {
-                WarningCard(Modifier.animateItem(), stringResource(R.string.warn_fence_unavailable), stringResource(R.string.action_retry)) {
+                WarningCard(Modifier.animateItem(), stringResource(R.string.warn_fence_unavailable_title), stringResource(R.string.warn_fence_unavailable), stringResource(R.string.action_retry)) {
                     Arming.armAll(context)
                     onRefresh()
                 }
             }
             if (restricted && rules.any { it.enabled }) item(key = "warn_restricted") {
-                WarningCard(Modifier.animateItem(), stringResource(R.string.warn_restricted), stringResource(R.string.action_open_settings)) {
+                WarningCard(Modifier.animateItem(), stringResource(R.string.warn_restricted_title), stringResource(R.string.warn_restricted), stringResource(R.string.action_open_settings)) {
                     context.startActivity(
                         Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", context.packageName, null)),
                     )
@@ -314,6 +324,13 @@ fun MainScreen(tick: Int, onRefresh: () -> Unit, onEdit: (String?) -> Unit, onSe
                 OutsideCard(outside, alignWithHandle = rules.size > 1, Modifier.animateItem()) { outsideSheet = true }
             }
         }
+    }
+    if (tooMany) {
+        AlertDialog(
+            onDismissRequest = { tooMany = false },
+            confirmButton = { TextButton(onClick = { tooMany = false }) { Text(stringResource(R.string.close)) } },
+            text = { Text(pluralStringResource(R.plurals.error_too_many_rules, Limits.MAX_RULES, Limits.MAX_RULES)) },
+        )
     }
     if (outsideSheet) {
         ModalBottomSheet(
@@ -387,6 +404,7 @@ private fun StatusCard(
     ringer: RingerSituation,
     activeRule: Rule?,
     overridden: Boolean,
+    skipped: Boolean,
     afterwards: String,
     last: LastEvent?,
     onRestore: () -> Unit,
@@ -436,7 +454,7 @@ private fun StatusCard(
                         if (since != null) stringResource(R.string.status_place_since, activeRule.name, since)
                         else activeRule.name,
                     )
-                    if (overridden) OverrideBox(ringer, activeRule, colors, onRestore)
+                    if (overridden) OverrideBox(ringer, activeRule, skipped, colors, onRestore)
                     else StatusLine(R.drawable.ic_exit, stringResource(R.string.status_afterwards, afterwards))
                 }
                 else -> StatusLine(R.drawable.ic_place, stringResource(R.string.status_none))
@@ -475,11 +493,12 @@ internal fun shortTime(context: android.content.Context, millis: Long): String {
 }
 
 /**
- * The ringer was changed by hand while [rule] applies. Silent and Do Not Disturb have no button:
+ * The ringer differs from the mode of [rule]: changed by hand, or ([skipped]) RingSpot did not switch
+ * because Do Not Disturb was on. Silent and Do Not Disturb have no button:
  * Android lets only apps with Do Not Disturb access leave them (SecurityException), RingSpot has none.
  */
 @Composable
-private fun OverrideBox(ringer: RingerSituation, rule: Rule, colors: ModeColors, onRestore: () -> Unit) {
+private fun OverrideBox(ringer: RingerSituation, rule: Rule, skipped: Boolean, colors: ModeColors, onRestore: () -> Unit) {
     val context = LocalContext.current
     val target = Texts.mode(context, rule.modeAtPlace)
     val canRestore = !ringer.doNotDisturb && ringer.mode != null
@@ -492,13 +511,19 @@ private fun OverrideBox(ringer: RingerSituation, rule: Rule, colors: ModeColors,
             Icon(painterResource(R.drawable.ic_pan_tool), null, Modifier.size(18.dp))
             Spacer(Modifier.width(8.dp))
             Text(
-                stringResource(if (ringer.doNotDisturb) R.string.override_dnd_title else R.string.override_title),
+                stringResource(
+                    when {
+                        ringer.doNotDisturb -> R.string.override_dnd_title
+                        skipped -> R.string.override_skipped_title
+                        else -> R.string.override_title
+                    },
+                ),
                 style = MaterialTheme.typography.titleSmall,
             )
         }
         Spacer(Modifier.height(4.dp))
         Text(
-            stringResource(R.string.override_text, rule.name, target),
+            stringResource(if (skipped && !ringer.doNotDisturb) R.string.override_skipped_text else R.string.override_text, rule.name, target),
             style = MaterialTheme.typography.bodyMedium,
             modifier = Modifier.alpha(0.85f),
         )
@@ -526,7 +551,7 @@ private fun StatusLine(icon: Int, text: String, small: Boolean = false) {
 }
 
 @Composable
-private fun WarningCard(modifier: Modifier, text: String, action: String, onAction: () -> Unit) {
+private fun WarningCard(modifier: Modifier, title: String, text: String, action: String, onAction: () -> Unit) {
     Card(
         modifier = modifier.fillMaxWidth(),
         shape = RoundedCornerShape(20.dp),
@@ -535,12 +560,23 @@ private fun WarningCard(modifier: Modifier, text: String, action: String, onActi
             contentColor = MaterialTheme.colorScheme.onErrorContainer,
         ),
     ) {
-        // Button below the text, so the text keeps the full width.
+        // Short problem as title, its effect below; button below the text, so the text keeps the
+        // full width. Balanced line breaks without hyphenation, so no single word hangs on a line.
         Column(Modifier.padding(start = 16.dp, end = 8.dp, top = 14.dp, bottom = 4.dp)) {
-            Row(Modifier.padding(end = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-                Icon(painterResource(R.drawable.ic_warning), null)
+            Row(Modifier.padding(end = 8.dp), verticalAlignment = Alignment.Top) {
+                Icon(painterResource(R.drawable.ic_warning), null, Modifier.padding(top = 1.dp))
                 Spacer(Modifier.width(12.dp))
-                Text(text, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
+                Column(Modifier.weight(1f)) {
+                    Text(
+                        title,
+                        style = MaterialTheme.typography.titleSmall.copy(lineBreak = LineBreak.Heading, hyphens = Hyphens.None),
+                    )
+                    Text(
+                        text,
+                        style = MaterialTheme.typography.bodyMedium.copy(lineBreak = LineBreak.Paragraph, hyphens = Hyphens.None),
+                        modifier = Modifier.padding(top = 2.dp),
+                    )
+                }
             }
             TextButton(onClick = onAction, modifier = Modifier.align(Alignment.End)) { Text(action) }
         }

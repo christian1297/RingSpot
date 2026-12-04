@@ -22,11 +22,21 @@ object Processor {
         var outcome = result.outcome
         val state = result.state
         var applied = true
+        // True only if the ringer really changed; a mode that was already set is not a switch.
+        var changed = false
         result.setMode?.let { mode ->
-            if (ringer.mode != mode && !Device.setRinger(context, mode)) {
+            if (ringer.mode == mode) return@let
+            if (Device.setRinger(context, mode)) {
+                changed = true
+            } else {
                 // Do Not Disturb became active in between: the system refused the change.
-                val name = (outcome as? Outcome.Entered)?.ruleName ?: (outcome as? Outcome.Left)?.ruleName
-                    ?: (outcome as? Outcome.Fallback)?.leftRuleName ?: ""
+                val name = when (val o = outcome) {
+                    is Outcome.Entered -> o.ruleName
+                    is Outcome.Left -> o.ruleName
+                    is Outcome.Fallback -> o.leftRuleName
+                    is Outcome.ModeChanged -> o.ruleName
+                    else -> ""
+                }
                 outcome = Outcome.SkippedDoNotDisturb(name)
                 applied = false
             }
@@ -38,7 +48,7 @@ object Processor {
         val entry = LastEvent(System.currentTimeMillis(), outcome, details)
         if (outcome != Outcome.None) {
             store.addHistory(entry)
-            Notifier.outcome(context, outcome)
+            Notifier.outcome(context, outcome, changed)
         } else {
             store.addQuiet(entry)
         }
