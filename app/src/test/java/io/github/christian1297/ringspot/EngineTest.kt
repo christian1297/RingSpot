@@ -197,6 +197,15 @@ class EngineTest {
     }
 
     @Test
+    fun lostBluetoothPermissionEndsRule() {
+        val r = listOf(car)
+        val s = run(EngineState(), Event.BluetoothSync(setOf("AA")), vibrate, r).state
+        val res = run(s, Event.BluetoothNoPermission, loud, r, OutsideAction.PREVIOUS)
+        assertEquals(Outcome.Left("Car", RingMode.VIBRATE), res.outcome)
+        assertEquals(emptySet<String>(), res.state.btConnected)
+    }
+
+    @Test
     fun syncOnlyAddsDevices() {
         // A watch connected without an audio profile: a query that does not see it must not end the rule.
         val r = listOf(car)

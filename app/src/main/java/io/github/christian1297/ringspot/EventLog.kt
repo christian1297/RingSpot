@@ -30,7 +30,7 @@ data class EventDetails(
 
 enum class Trigger {
     WIFI_CONNECTED, WIFI_LOST, FENCE_ENTERED, FENCE_EXITED,
-    BT_CONNECTED, BT_DISCONNECTED, BT_SYNC, BT_OFF, REEVALUATE, SCHEDULE,
+    BT_CONNECTED, BT_DISCONNECTED, BT_SYNC, BT_OFF, BT_NO_PERMISSION, REEVALUATE, SCHEDULE,
     /** Problems, not events of the engine. */
     FENCE_UNAVAILABLE, FENCE_FAILED,
 }
@@ -64,6 +64,7 @@ object EventLog {
             is Event.BluetoothDisconnected -> Trigger.BT_DISCONNECTED to listOf(device(rules, event.address))
             is Event.BluetoothSync -> Trigger.BT_SYNC to event.addresses.map { device(rules, it) }
             Event.BluetoothOff -> Trigger.BT_OFF to emptyList()
+            Event.BluetoothNoPermission -> Trigger.BT_NO_PERMISSION to emptyList()
             Event.Reevaluate -> Trigger.REEVALUATE to emptyList()
             is Event.ScheduleCheck -> Trigger.SCHEDULE to emptyList()
         }

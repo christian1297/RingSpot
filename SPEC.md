@@ -108,7 +108,12 @@ Android meldet „WLAN getrennt“ nur an dauerhaft laufende Prozesse. Ersatz oh
 - Neu angemeldet wird nach Neustart, Update, beim Speichern und als Sicherheitsnetz beim Öffnen der App,
   wenn sich Berechtigungen oder der Standortdienst geändert haben.
 - Melden die Play-Dienste die Orte als nicht verfügbar (meist Standort aus): Warnkarte mit
-  „Erneut versuchen“, Eintrag unter den Problemen im Verlauf.
+  „Erneut versuchen“, Eintrag unter den Problemen im Verlauf. Sind die Orte wieder angemeldet (oder
+  wird die Automatik ausgeschaltet), verschwindet die Problem-Benachrichtigung.
+- Neu anmelden heißt: alle Geofences entfernen, danach die aktuellen hinzufügen. Laufen mehrere
+  Anmeldungen kurz nacheinander (z. B. Speichern und Öffnen), fügt nur die neueste hinzu; eine ältere
+  würde sonst nach dem Entfernen der neueren veraltete Orte eintragen. Ausschalten verwirft wartende
+  Anmeldungen ebenso.
 - Höchstens 100 Geofences (Grenze der Play-Dienste).
 - Die Bibliothek ist proprietär; das gemergte Manifest wird geprüft (keine zusätzlichen Rechte).
 
@@ -127,6 +132,10 @@ Android meldet „WLAN getrennt“ nur an dauerhaft laufende Prozesse. Ersatz oh
   Empfänger ist dann aus, ein Trennen käme nie an). Wird eine solche Regel wieder eingeschaltet, liest
   der Abgleich den Stand neu.
 - Bluetooth aus: Android meldet für jedes Gerät `ACL_DISCONNECTED`; die Regeln enden nach dem Entprellen.
+- **Berechtigung entzogen:** Ohne „Geräte in der Nähe“ kommt kein Trennen mehr an. Beim nächsten
+  Anmelden (Öffnen der App nach der Rechte-Änderung, Neustart, Update) vergisst die App deshalb die
+  verbundenen Geräte, wie bei Bluetooth aus (Verlauf: „Berechtigung ‚Geräte in der Nähe‘ entzogen“,
+  nachgeholt). Die Warnkarte fragt die Berechtigung wieder an.
 
 ### 2.5 Zeitfenster (Z)
 - Je Regel: Wochentage, Beginn, Ende. Ende vor Beginn = über Mitternacht, gilt ab dem Beginn-Tag.
@@ -165,7 +174,9 @@ verbundenen Bluetooth-Geräte und `modeBefore` (Modus vor der ersten Regel, für
   - Wiederholte Ereignisse ohne Wechsel → nichts.
 - Beim ersten Übergang von „keine Regel“ zu einer Regel wird der aktuelle Modus als `modeBefore` gemerkt.
 - **Sortieren:** am Griff ⋮⋮ ziehen; über der Liste steht „Nach Priorität“. Neue und importierte
-  Regeln kommen ans Ende. Eine neue Reihenfolge wirkt sofort.
+  Regeln kommen ans Ende. Eine neue Reihenfolge wirkt sofort. Hält man die Regel nahe am oberen oder
+  unteren Rand, scrollt die Liste mit (schneller, je näher am Rand), so lassen sich Regeln auch über
+  den sichtbaren Bereich hinaus verschieben. Mit TalkBack: Aktionen „Nach oben“ / „Nach unten“.
 - **Abschalten oder Löschen** der geltenden Regel zählt wie ihr Ende. Entfernt man im Editor eine
   Erkennung, zählt deren letzter Stand nicht mehr. Nach jedem Speichern, Sortieren, Ein- und
   Ausschalten wird neu bewertet. Ausgeschaltete Regeln sind komplett abgemeldet.
@@ -181,6 +192,12 @@ verbundenen Bluetooth-Geräte und `modeBefore` (Modus vor der ersten Regel, für
   einen gestrichelten Rahmen. Ein Knopf stellt den Regelmodus wieder her, aber nur zwischen Laut und
   Vibration (Lautlos und „Nicht stören“ beenden darf nur eine App mit Zugriff auf „Nicht stören“).
   Reiner Vergleich beim Anzeigen, nichts wird gespeichert.
+- „Nicht stören“ beim Beginn einer Regel: Der Modus wird **nicht nachgeholt**, wenn „Nicht stören“
+  endet; erst der nächste Wechsel schaltet (nur Wechsel zählen). Die Hilfe erklärt das.
+- **Regelnamen sind eindeutig** (Groß-/Kleinschreibung und Leerraum am Rand zählen nicht, `ruleNameKey`):
+  Statuskarte, Verlauf und Benachrichtigungen nennen Regeln nur beim Namen. Der Editor weist einen
+  schon vergebenen Namen ab („Eine Regel mit diesem Namen gibt es schon.“), der Import hängt „ (2)“,
+  „ (3)“ … an (8.2).
 
 ### 3.3 Außerhalb aller Regeln
 Eine feste letzte Karte in der Liste, wie die Default Policy einer Firewall (gestrichelt, kein Griff,
@@ -206,11 +223,18 @@ RingSpot beobachtet den Klingelmodus zwischen den Wechseln nicht und stellt ihn 
 - Nach „Beenden erzwingen“ stellt Android nichts mehr zu, bis die App geöffnet wird.
 - Fehlende Rechte, Standort aus, Orte nicht verfügbar, Akku eingeschränkt: Warnkarte auf der
   Startseite, optional Benachrichtigung.
+- **Ruhezustand:** Wird eine App monatelang nicht geöffnet, pausiert Android sie, entzieht die
+  Berechtigungen und löscht Wecker und Jobs. RingSpot läuft gerade ohne Öffnen. Solange „App-Aktivität
+  pausieren“ für RingSpot an ist (`PackageManager.isAutoRevokeWhitelisted()` = false) und eine Regel
+  eingeschaltet ist, zeigt die Startseite eine Warnkarte; der Knopf öffnet die passende
+  Systemeinstellung (`Intent.ACTION_AUTO_REVOKE_PERMISSIONS`). Keine Berechtigung nötig.
 
 ### 3.6 Robustheit
 - Ereignisverarbeitung, Problem-Einträge und Zurücksetzen laufen gesperrt (`@Synchronized`).
 - Eine beschädigte gespeicherte Regel wird übersprungen, statt alle zu verlieren.
-- Eine fehlgeschlagene Standortabfrage im Editor führt zu einer Meldung, nicht zum Absturz.
+- Eine fehlgeschlagene Standortabfrage im Editor führt zu einer Meldung, nicht zum Absturz. Die Abfrage
+  endet spätestens nach 30 s („Standort nicht verfügbar.“) und wird abgebrochen, sobald der Editor
+  geschlossen wird; sie läuft nie im Hintergrund weiter.
 - Neu angemeldet wird beim Öffnen der App nur einmal je Prozess oder wenn sich Berechtigungen bzw.
   Standort an/aus geändert haben.
 - Eingaben in den Ort- und Zeitfenster-Blättern überstehen das Drehen.
@@ -233,7 +257,7 @@ Jede Laufzeit-Berechtigung wird erst angefragt, wenn eine Funktion sie braucht.
 | Berechtigung | Wann angefragt | Wofür |
 |---|---|---|
 | `ACCESS_FINE_LOCATION` + `ACCESS_COARSE_LOCATION` | im Editor bei „Aktuelles WLAN“ oder „Aktueller Standort“; sonst per Warnkarte, sobald eine Regel WLAN oder einen Ort nutzt | WLAN-Namen lesen, Geofences, aktueller Standort |
-| `ACCESS_BACKGROUND_LOCATION` | Warnkarte → Systemeinstellung „Immer zulassen“ | WLAN-Name und Geofences im Hintergrund |
+| `ACCESS_BACKGROUND_LOCATION` | Warnkarte → Systemeinstellung „Immer zulassen“; fragt Android nicht mehr nach (`shouldShowRequestPermissionRationale` = false nach einer Ablehnung), öffnet die Karte die App-Info | WLAN-Name und Geofences im Hintergrund |
 | `BLUETOOTH_CONNECT` („Geräte in der Nähe“) | beim Hinzufügen eines Bluetooth-Geräts; sonst per Warnkarte | gekoppelte Geräte, Verbindungen |
 | `POST_NOTIFICATIONS` | beim Einschalten der Benachrichtigungen | Benachrichtigungen |
 | `ACCESS_WIFI_STATE`, `ACCESS_NETWORK_STATE` | normal | WLAN-Info, Netz-Callback, Job-Bedingung |
@@ -368,12 +392,16 @@ Texte in der App so kurz wie möglich, ohne Gedankenstriche als Satzzeichen.
   in Test-Builds an, im Release immer aus.
 
 ## 10. Bekannte Grenzen
-- WLAN weg wird nur über Mobilfunk sofort bemerkt; sonst beim nächsten anderen Ereignis oder beim
-  Öffnen der App (2.2). Ein WLAN ohne Internet wird erst bei der Nachprüfung als verlassen erkannt,
+- WLAN weg wird nur über Mobilfunk bemerkt; ohne mobile Daten, im Flugmodus oder ohne SIM erst beim
+  nächsten anderen Ereignis oder beim Öffnen der App (2.2), bis dahin bleibt die Regel aktiv.
+  Ein WLAN ohne Internet wird erst bei der Nachprüfung als verlassen erkannt,
   also bis zu etwa 15 Minuten später.
 - Zeitfenster schalten einige Minuten später (2.5); Orte reagieren mit 2–5 Minuten Verzögerung (2.3).
 - Bei eingeschränkter Akkunutzung kommen Ereignisse verspätet oder gar nicht; RingSpot warnt (8.1).
 - Orte brauchen die Google-Play-Dienste.
+- „Nicht stören“ beim Beginn einer Regel wird nicht nachgeholt (3.2).
+- Eine entzogene Bluetooth-Berechtigung bemerkt RingSpot erst beim Öffnen oder nach einem Neustart (2.4).
+- Nach Monaten ohne Öffnen kann Android die App pausieren; RingSpot warnt, solange das möglich ist (3.5).
 
 ---
 

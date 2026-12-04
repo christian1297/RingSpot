@@ -40,7 +40,7 @@ object Engine {
             is Event.BluetoothConnected -> state.btConnected + event.address
             is Event.BluetoothDisconnected -> state.btConnected - event.address
             is Event.BluetoothSync -> state.btConnected + event.addresses
-            Event.BluetoothOff -> emptySet()
+            Event.BluetoothOff, Event.BluetoothNoPermission -> emptySet()
             else -> state.btConnected
         }
 
@@ -51,7 +51,8 @@ object Engine {
                 Event.WifiLost -> s.copy(inWifi = false)
                 is Event.FenceEntered -> if (id in event.ruleIds && rule.fence != null) s.copy(inFence = true) else s
                 is Event.FenceExited -> if (id in event.ruleIds) s.copy(inFence = false) else s
-                is Event.BluetoothConnected, is Event.BluetoothDisconnected, is Event.BluetoothSync, Event.BluetoothOff ->
+                is Event.BluetoothConnected, is Event.BluetoothDisconnected, is Event.BluetoothSync, Event.BluetoothOff,
+                Event.BluetoothNoPermission ->
                     s.copy(inBluetooth = rule.bluetooth.any { it.address in btConnected })
                 is Event.ScheduleCheck -> s.copy(inSchedule = rule.schedule?.isActive(event.time) == true)
                 Event.Reevaluate -> s

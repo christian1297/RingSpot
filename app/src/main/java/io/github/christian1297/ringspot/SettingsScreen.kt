@@ -199,7 +199,11 @@ fun SettingsScreen(tick: Int, onBack: () -> Unit, onHowItWorks: () -> Unit) {
         fun apply(replace: Boolean) {
             val existing = if (replace) emptyList() else store.rules
             // Never more than the limit in total; what does not fit counts as skipped.
-            val added = res.rules.take((RulesCsv.MAX_RULES - existing.size).coerceAtLeast(0))
+            // Names must be unique (see ruleNameKey): a name that is already used gets " (2)" etc.
+            val added = RulesCsv.withUniqueNames(
+                existing.map { it.name },
+                res.rules.take((RulesCsv.MAX_RULES - existing.size).coerceAtLeast(0)),
+            )
             val skipped = res.skipped + res.rules.size - added.size
             store.rules = existing + added
             Arming.armAll(context)

@@ -144,6 +144,12 @@ sealed interface Event {
     /** Bluetooth was switched off: no device is connected any more. */
     data object BluetoothOff : Event
 
+    /**
+     * "Nearby devices" was taken away: Android sends no connect or disconnect any more, so devices
+     * remembered as connected would keep their rules active for good. Counts like Bluetooth off.
+     */
+    data object BluetoothNoPermission : Event
+
     /** No signal changed, but the rules did (saved, deleted, switched off, reordered, imported). */
     data object Reevaluate : Event
 
@@ -173,6 +179,12 @@ sealed interface Outcome {
     /** The mode of the rule that applies was changed in the editor and is now set. */
     data class ModeChanged(val ruleName: String, val mode: RingMode) : Outcome
 }
+
+/**
+ * Rule names are unique (ignoring case and surrounding spaces): status, history and notifications
+ * name a rule only by its name, so two rules called the same would be mixed up there.
+ */
+fun ruleNameKey(name: String): String = name.trim().lowercase(java.util.Locale.ROOT)
 
 /** Limits shared by the editor and the CSV import (and Play services allow at most 100 geofences). */
 object Limits {

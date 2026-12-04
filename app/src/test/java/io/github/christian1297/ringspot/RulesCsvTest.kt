@@ -60,4 +60,19 @@ class RulesCsvTest {
         assertEquals(RulesCsv.MAX_RULES, res.rules.size)
         assertEquals(5, res.skipped)
     }
+
+    @Test
+    fun importedNamesAreMadeUnique() {
+        val imported = listOf(Rule("a", "Home"), Rule("b", " home "), Rule("c", "Work"), Rule("d", "Home (2)"))
+        val names = RulesCsv.withUniqueNames(listOf("HOME", "Office"), imported).map { it.name }
+        assertEquals(listOf("Home (2)", "home (3)", "Work", "Home (2) (2)"), names)
+    }
+
+    @Test
+    fun uniqueNameStaysWithinTheLimit() {
+        val long = "x".repeat(Limits.MAX_NAME)
+        val name = RulesCsv.withUniqueNames(listOf(long), listOf(Rule("a", long))).single().name
+        assertEquals(Limits.MAX_NAME, name.length)
+        assertEquals(true, name.endsWith(" (2)"))
+    }
 }

@@ -18,6 +18,7 @@ import com.google.android.gms.location.GeofencingRequest
 import com.google.android.gms.location.LocationServices
 import java.time.LocalDateTime
 import java.time.ZoneId
+import java.util.concurrent.atomic.AtomicInteger
 
 /**
  * Registers the system signals (SPEC section 2). Nothing runs permanently; the system wakes the
@@ -74,8 +75,19 @@ object Arming {
         syncGeofences(context, rules)
         armSchedule(context)
         // Bluetooth needs nothing registered (manifest receiver); only the start state is read.
-        if (rules.any { it.bluetooth.isNotEmpty() } && Bluetooth.hasPermission(context)) Bluetooth.syncAsync(context, atBoot, onDone)
-        else onDone()
+        if (rules.none { it.bluetooth.isNotEmpty() }) {
+            onDone()
+        } else if (Bluetooth.hasPermission(context)) {
+            Bluetooth.syncAsync(context, atBoot, onDone)
+        } else {
+            // Permission taken away: no disconnect would ever arrive, so the remembered devices are
+            // dropped (the warning card asks for the permission again).
+            if (store.engineState.btConnected.isNotEmpty()) {
+                cancelAllBtDisconnects(context)
+                Processor.handle(context, Event.BluetoothNoPermission, catchUp = true)
+            }
+            onDone()
+        }
     }
 
     /** Process-wide: the situation in which [armOnAppStart] last re-armed everything. */
@@ -99,6 +111,8 @@ object Arming {
     fun disarmAll(context: Context) {
         unregisterWifi(context)
         cancelWifiLostJob(context)
+        fenceGeneration.incrementAndGet() // a sync still waiting must not register again
+        Notifier.clearProblem(context)
         runCatching { LocationServices.getGeofencingClient(context).removeGeofences(fenceIntent(context)) }
         context.getSystemService(AlarmManager::class.java).cancel(scheduleIntent(context))
         cancelAllBtDisconnects(context)
@@ -272,6 +286,9 @@ object Arming {
         js.cancel(JOB_WIFI_RECHECK)
     }
 
+    /** Counts [syncGeofences] calls; see there. */
+    private val fenceGeneration = AtomicInteger()
+
     private fun syncGeofences(context: Context, rules: List<Rule>) {
         val client = LocationServices.getGeofencingClient(context)
         val fences = rules.filter { it.fence != null }.take(MAX_FENCES).map { r ->
@@ -284,7 +301,11 @@ object Arming {
                 .build()
         }
         val pi = fenceIntent(context)
+        // Only the newest call registers: if rules are saved again while an older call still waits for
+        // its removal, the older one would otherwise add its outdated places after the newer removal.
+        val generation = fenceGeneration.incrementAndGet()
         client.removeGeofences(pi).addOnCompleteListener {
+            if (generation != fenceGeneration.get()) return@addOnCompleteListener
             if (fences.isEmpty()) return@addOnCompleteListener
             if (!Device.hasFineLocation(context) || !Device.hasBackgroundLocation(context)) return@addOnCompleteListener
             val request = GeofencingRequest.Builder()
@@ -293,7 +314,11 @@ object Arming {
                 .build()
             try {
                 client.addGeofences(request, pi)
-                    .addOnSuccessListener { Store(context).geofenceUnavailable = false }
+                    .addOnSuccessListener {
+                        Store(context).geofenceUnavailable = false
+                        // The places work again: an old "Location is off" notification is wrong now.
+                        Notifier.clearProblem(context)
+                    }
                     .addOnFailureListener {
                         Log.w(TAG, "Geofences not added", it)
                         Processor.problem(context, Trigger.FENCE_FAILED)

@@ -54,6 +54,11 @@ object Notifier {
         post(context, CH_PROBLEMS, ID_PROBLEM, text, timeoutMs = 0)
     }
 
+    /** Removes a problem notification once the problem is gone (places registered again, automation off). */
+    fun clearProblem(context: Context) {
+        context.getSystemService(NotificationManager::class.java).cancel(ID_PROBLEM)
+    }
+
     private fun post(context: Context, channel: String, id: Int, text: String, timeoutMs: Long) {
         ensureChannels(context)
         val open = PendingIntent.getActivity(

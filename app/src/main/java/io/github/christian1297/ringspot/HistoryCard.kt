@@ -440,7 +440,7 @@ private fun detectionIcon(d: Detection) = when (d) {
 private fun triggerIcon(t: Trigger) = when (t) {
     Trigger.WIFI_CONNECTED, Trigger.WIFI_LOST -> R.drawable.ic_wifi
     Trigger.FENCE_ENTERED, Trigger.FENCE_EXITED -> R.drawable.ic_my_location
-    Trigger.BT_CONNECTED, Trigger.BT_DISCONNECTED, Trigger.BT_SYNC, Trigger.BT_OFF -> R.drawable.ic_bluetooth
+    Trigger.BT_CONNECTED, Trigger.BT_DISCONNECTED, Trigger.BT_SYNC, Trigger.BT_OFF, Trigger.BT_NO_PERMISSION -> R.drawable.ic_bluetooth
     Trigger.SCHEDULE -> R.drawable.ic_schedule
     Trigger.REEVALUATE -> R.drawable.ic_history
     Trigger.FENCE_UNAVAILABLE, Trigger.FENCE_FAILED -> R.drawable.ic_warning
@@ -470,6 +470,7 @@ private fun triggerText(context: Context, d: EventDetails): String {
             Trigger.BT_DISCONNECTED -> R.string.trigger_bt_disconnected
             Trigger.BT_SYNC -> R.string.trigger_bt_sync
             Trigger.BT_OFF -> R.string.trigger_bt_off
+            Trigger.BT_NO_PERMISSION -> R.string.trigger_bt_no_permission
             Trigger.REEVALUATE -> R.string.trigger_reevaluate
             Trigger.SCHEDULE -> R.string.trigger_schedule
             Trigger.FENCE_UNAVAILABLE -> R.string.trigger_fence_unavailable

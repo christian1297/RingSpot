@@ -79,7 +79,9 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.dp
 import com.google.android.gms.location.LocationServices
+import com.google.android.gms.location.CurrentLocationRequest
 import com.google.android.gms.location.Priority
+import androidx.compose.runtime.DisposableEffect
 import com.google.android.gms.tasks.CancellationTokenSource
 import java.time.DayOfWeek
 import java.util.Locale
@@ -117,7 +119,8 @@ fun EditScreen(ruleId: String?, onDone: () -> Unit) {
     var confirmDelete by rememberSaveable { mutableStateOf(false) }
     var menu by remember { mutableStateOf(false) }
     var sheet by rememberSaveable { mutableStateOf(Sheet.NONE) }
-    var nameError by remember { mutableStateOf(false) }
+    // Text of the name error (empty, taken), or null.
+    var nameError by remember { mutableStateOf<Int?>(null) }
 
     val iconNames = stringArrayResource(R.array.icon_names)
     val msgWifi = stringResource(R.string.wifi_not_readable)
@@ -159,12 +162,26 @@ fun EditScreen(ruleId: String?, onDone: () -> Unit) {
         }
     }
 
+    // The running location query: it ends after LOCATE_TIMEOUT_MS at the latest and is cancelled when
+    // the editor closes, so it never keeps the GPS busy in the background.
+    var locateCancel by remember { mutableStateOf<CancellationTokenSource?>(null) }
+    DisposableEffect(Unit) { onDispose { locateCancel?.cancel() } }
+
     fun locate(onFound: (Double, Double) -> Unit) {
         locating = true
+        val cancel = CancellationTokenSource()
+        locateCancel = cancel
+        val request = CurrentLocationRequest.Builder()
+            .setPriority(Priority.PRIORITY_HIGH_ACCURACY)
+            .setDurationMillis(LOCATE_TIMEOUT_MS)
+            .build()
         try {
             LocationServices.getFusedLocationProviderClient(context)
-                .getCurrentLocation(Priority.PRIORITY_HIGH_ACCURACY, CancellationTokenSource().token)
+                .getCurrentLocation(request, cancel.token)
                 .addOnCompleteListener { task ->
+                    // Editor closed in the meantime: nothing left to show.
+                    if (cancel.token.isCancellationRequested) return@addOnCompleteListener
+                    locateCancel = null
                     locating = false
                     // task.result throws when the task failed (no fix, Play services missing).
                     val loc = if (task.isSuccessful) task.result else null
@@ -178,7 +195,9 @@ fun EditScreen(ruleId: String?, onDone: () -> Unit) {
 
     fun save() {
         when {
-            name.isBlank() -> nameError = true
+            name.isBlank() -> nameError = R.string.error_name
+            // Unique names (see ruleNameKey): status and history name rules only by their name.
+            store.rules.any { it.id != (original?.id ?: newId) && ruleNameKey(it.name) == ruleNameKey(name) } -> nameError = R.string.error_name_taken
             ssids.isEmpty() && fence == null && devices.isEmpty() && schedule == null -> message = msgPlace
             // Same limit as the import; the list also checks it before a new rule is opened.
             original == null && store.rules.let { r -> r.none { it.id == newId } && r.size >= Limits.MAX_RULES } -> message = msgTooMany
@@ -261,10 +280,10 @@ fun EditScreen(ruleId: String?, onDone: () -> Unit) {
                 Spacer(Modifier.width(16.dp))
                 OutlinedTextField(
                     value = name,
-                    onValueChange = { name = it.take(Limits.MAX_NAME); nameError = false },
+                    onValueChange = { name = it.take(Limits.MAX_NAME); nameError = null },
                     singleLine = true,
-                    isError = nameError,
-                    supportingText = if (nameError) ({ Text(stringResource(R.string.error_name)) }) else null,
+                    isError = nameError != null,
+                    supportingText = nameError?.let { res -> { Text(stringResource(res)) } },
                     label = { Text(stringResource(R.string.name)) },
                     placeholder = { Text(stringResource(R.string.name_placeholder)) },
                     modifier = Modifier.weight(1f),
@@ -528,6 +547,9 @@ fun EditScreen(ruleId: String?, onDone: () -> Unit) {
 }
 
 private const val DEFAULT_RADIUS = 150f
+
+/** Longest wait for the current location in the editor; then "Location not available". */
+private const val LOCATE_TIMEOUT_MS = 30_000L
 
 /** Geofence details: coordinates (take current or type), radius. */
 @Composable

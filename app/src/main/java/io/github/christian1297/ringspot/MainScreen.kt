@@ -33,6 +33,7 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.zIndex
 import androidx.compose.ui.draw.rotate
@@ -70,7 +71,7 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableLongStateOf
+import androidx.activity.compose.LocalActivity
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -115,6 +116,7 @@ fun MainScreen(tick: Int, onRefresh: () -> Unit, onEdit: (String?) -> Unit, onSe
     val background = remember(tick) { Device.hasBackgroundLocation(context) }
     val locationOn = remember(tick) { Device.isLocationOn(context) }
     val restricted = remember(tick) { Device.isBackgroundRestricted(context) }
+    val hibernatable = remember(tick) { Device.canBeHibernated(context) }
     val fenceUnavailable = remember(tick) {
         store.geofenceUnavailable && rules.any { it.enabled && it.fence != null }
     }
@@ -135,9 +137,14 @@ fun MainScreen(tick: Int, onRefresh: () -> Unit, onEdit: (String?) -> Unit, onSe
     var order by remember { mutableStateOf<List<Rule>?>(null) }
     val shown = order ?: rules
     val currentRules by rememberUpdatedState(rules)
+    val reorderScope = rememberCoroutineScope()
+    val density = LocalDensity.current
     val reorder = remember(listState) {
         ReorderState(
             listState,
+            reorderScope,
+            edge = with(density) { 64.dp.toPx() },
+            maxSpeed = with(density) { 14.dp.toPx() },
             movable = { (order ?: currentRules).mapTo(HashSet<Any>()) { it.id } },
             onMove = { from, to ->
                 val l = (order ?: currentRules).toMutableList()
@@ -181,11 +188,13 @@ fun MainScreen(tick: Int, onRefresh: () -> Unit, onEdit: (String?) -> Unit, onSe
         Arming.armAll(context)
         onRefresh()
     }
-    // After a permanent refusal the system answers at once without showing anything:
-    // then the app settings are opened instead, where "Allow all the time" can be chosen.
-    var backgroundAskedAt by remember { mutableLongStateOf(0L) }
+    // "Allow all the time" can only be chosen in the system settings. After a refusal that Android
+    // will not ask about again (no rationale any more), the request returns at once without showing
+    // anything: then the app settings are opened instead. Asked by Android itself, not guessed from timing.
+    val activity = LocalActivity.current
     val backgroundLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
-        if (!granted && System.currentTimeMillis() - backgroundAskedAt < 600) {
+        val canAskAgain = activity?.shouldShowRequestPermissionRationale(Manifest.permission.ACCESS_BACKGROUND_LOCATION) == true
+        if (!granted && !canAskAgain) {
             context.startActivity(
                 Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", context.packageName, null)),
             )
@@ -257,7 +266,6 @@ fun MainScreen(tick: Int, onRefresh: () -> Unit, onEdit: (String?) -> Unit, onSe
                 }
             } else if (needsLocation && !background) item(key = "warn_bg") {
                 WarningCard(Modifier.animateItem(), stringResource(R.string.warn_background_title), stringResource(R.string.warn_background), stringResource(R.string.action_open_settings)) {
-                    backgroundAskedAt = System.currentTimeMillis()
                     backgroundLauncher.launch(Manifest.permission.ACCESS_BACKGROUND_LOCATION)
                 }
             }
@@ -275,6 +283,14 @@ fun MainScreen(tick: Int, onRefresh: () -> Unit, onEdit: (String?) -> Unit, onSe
                 WarningCard(Modifier.animateItem(), stringResource(R.string.warn_restricted_title), stringResource(R.string.warn_restricted), stringResource(R.string.action_open_settings)) {
                     context.startActivity(
                         Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", context.packageName, null)),
+                    )
+                }
+            }
+            // App not opened for months: Android would pause it and take its permissions (SPEC 3.5).
+            if (hibernatable && rules.any { it.enabled }) item(key = "warn_hibernation") {
+                WarningCard(Modifier.animateItem(), stringResource(R.string.warn_hibernation_title), stringResource(R.string.warn_hibernation), stringResource(R.string.action_open_settings)) {
+                    context.startActivity(
+                        Intent(Intent.ACTION_AUTO_REVOKE_PERMISSIONS, Uri.fromParts("package", context.packageName, null)),
                     )
                 }
             }

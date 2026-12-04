@@ -89,6 +89,13 @@ object Device {
         context.getSystemService(ActivityManager::class.java).isBackgroundRestricted ||
             context.getSystemService(UsageStatsManager::class.java).appStandbyBucket == UsageStatsManager.STANDBY_BUCKET_RESTRICTED
 
+    /**
+     * True while "Pause app activity if unused" is on for RingSpot. Android then takes the
+     * permissions away and deletes alarms and jobs once the app has not been opened for a few
+     * months. RingSpot runs without being opened, so it is hit by exactly that. No permission needed.
+     */
+    fun canBeHibernated(context: Context): Boolean = !context.packageManager.isAutoRevokeWhitelisted
+
     private fun granted(context: Context, permission: String) =
         context.checkSelfPermission(permission) == PackageManager.PERMISSION_GRANTED
 }

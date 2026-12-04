@@ -103,6 +103,25 @@ object RulesCsv {
         return rule.takeIf { it.hasDetection }
     }
 
+    /**
+     * Gives imported rules names that are not [taken] yet and not used twice among themselves:
+     * "Home" becomes "Home (2)", "Home (3)" … (see [ruleNameKey]). Stays within the name limit.
+     */
+    fun withUniqueNames(taken: Collection<String>, rules: List<Rule>): List<Rule> {
+        val used = taken.mapTo(HashSet()) { ruleNameKey(it) }
+        return rules.map { r ->
+            var name = r.name.trim()
+            var n = 2
+            while (ruleNameKey(name) in used) {
+                val suffix = " ($n)"
+                name = r.name.trim().take(MAX_NAME - suffix.length).trimEnd() + suffix
+                n++
+            }
+            used += ruleNameKey(name)
+            r.copy(name = name)
+        }
+    }
+
     private fun lines(s: String) = s.split('\n', '\r').map { it.trim() }.filter { it.isNotEmpty() }
 
     private fun hhmm(m: Int) = String.format(Locale.ROOT, "%02d:%02d", m / 60, m % 60)
