@@ -103,6 +103,8 @@ Android meldet „WLAN getrennt“ nur an dauerhaft laufende Prozesse. Ersatz oh
 - Geofences der Play-Dienste: Kreis um einen Punkt, Radius 100, 150, 200, 300, 500, 750 oder 1000 m
   (Standard 150 m). Sehr sparsam, weil die Play-Dienste die Ortung für alle Apps bündeln; Verzögerung
   typisch 2–5 Minuten.
+- `setNotificationResponsiveness` 2 Minuten: Die Play-Dienste dürfen einen Wechsel bis zu 2 Minuten
+  später melden und dafür seltener prüfen. Spart Akku; die Verzögerung bleibt im Rahmen von 2–5 Minuten.
 - Anmeldung mit `INITIAL_TRIGGER_ENTER | INITIAL_TRIGGER_EXIT`, ohne Ablauf. Ein neuer oder
   verschobener Ort gilt damit sofort als „drinnen“ oder „draußen“.
 - Neu angemeldet wird nach Neustart, Update, beim Speichern und als Sicherheitsnetz beim Öffnen der App,

@@ -42,6 +42,9 @@ object Arming {
     /** Play services accept at most 100 geofences per app. */
     private const val MAX_FENCES = 100
 
+    /** Play services may report a transition up to this late, so they can check less often (SPEC 2.3). */
+    private const val FENCE_RESPONSIVENESS_MS = 2 * 60_000
+
     /**
      * Registers everything needed for the current rules, or removes everything. Also applies changed
      * rules at once (saved, deleted, switched off, reordered, imported). [onDone] runs once the
@@ -298,6 +301,7 @@ object Arming {
                 .setCircularRegion(f.latitude, f.longitude, f.radiusMeters)
                 .setExpirationDuration(Geofence.NEVER_EXPIRE)
                 .setTransitionTypes(Geofence.GEOFENCE_TRANSITION_ENTER or Geofence.GEOFENCE_TRANSITION_EXIT)
+                .setNotificationResponsiveness(FENCE_RESPONSIVENESS_MS)
                 .build()
         }
         val pi = fenceIntent(context)
