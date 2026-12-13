@@ -1,0 +1,139 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 280" width="1000" height="280" role="img" aria-labelledby="t d">
+  <title id="t">RingSpot switching the ringer mode through the day</title>
+  <desc id="d">Four rules light up in turn: Home sets Loud, Work sets Vibrate, Car sets Loud, Night sets Vibrate. The phone on the right follows each change.</desc>
+  <defs>
+    <path id="i-home" d="M10,20v-6h4v6h5v-8h3L12,3 2,12h3v8z"/>
+    <path id="i-work" d="M20,6h-4V4c0,-1.11 -0.89,-2 -2,-2h-4c-1.11,0 -2,0.89 -2,2v2H4c-1.11,0 -1.99,0.89 -1.99,2L2,19c0,1.11 0.89,2 2,2h16c1.11,0 2,-0.89 2,-2V8c0,-1.11 -0.89,-2 -2,-2zM14,6h-4V4h4v2z"/>
+    <path id="i-car" d="M18.92,6.01C18.72,5.42 18.16,5 17.5,5h-11c-0.66,0 -1.21,0.42 -1.42,1.01L3,12v8c0,0.55 0.45,1 1,1h1c0.55,0 1,-0.45 1,-1v-1h12v1c0,0.55 0.45,1 1,1h1c0.55,0 1,-0.45 1,-1v-8l-2.08,-5.99zM6.5,16c-0.83,0 -1.5,-0.67 -1.5,-1.5S5.67,13 6.5,13s1.5,0.67 1.5,1.5S7.33,16 6.5,16zM17.5,16c-0.83,0 -1.5,-0.67 -1.5,-1.5s0.67,-1.5 1.5,-1.5 1.5,0.67 1.5,1.5 -0.67,1.5 -1.5,1.5zM5,11l1.5,-4.5h11L19,11H5z"/>
+    <path id="i-sleep" d="M7,13c1.66,0 3,-1.34 3,-3S8.66,7 7,7s-3,1.34 -3,3 1.34,3 3,3zM19,7h-8v7H3V5H1v15h2v-3h18v3h2v-9c0,-2.21 -1.79,-4 -4,-4z"/>
+    <path id="i-loud" d="M3,9v6h4l5,5V4L7,9H3zM16.5,12c0,-1.77 -1.02,-3.29 -2.5,-4.03v8.05c1.48,-0.73 2.5,-2.25 2.5,-4.02zM14,3.23v2.06c2.89,0.86 5,3.54 5,6.71s-2.11,5.85 -5,6.71v2.06c4.01,-0.91 7,-4.49 7,-8.77s-2.99,-7.86 -7,-8.77z"/>
+    <path id="i-vib" d="M0,15h2V9H0v6zM3,17h2V7H3v10zM22,9v6h2V9h-2zM19,17h2V7h-2v10zM16.5,3h-9C6.67,3 6,3.67 6,4.5v15c0,0.83 0.67,1.5 1.5,1.5h9c0.83,0 1.5,-0.67 1.5,-1.5v-15c0,-0.83 -0.67,-1.5 -1.5,-1.5zM16,19H8V5h8v14z"/>
+  </defs>
+  <style>
+    text { font-family: Roboto, "Segoe UI", "Helvetica Neue", Arial, sans-serif; }
+    .s { opacity: 0; animation: scene 12s infinite; }
+    .s1 { opacity: 1; animation-delay: 0s; }
+    .s2 { animation-delay: -9s; }
+    .s3 { animation-delay: -6s; }
+    .s4 { animation-delay: -3s; }
+    /* Each scene fades in on top of the previous one, which only fades out once it is covered. */
+    @keyframes scene { 0% { opacity: 0 } 2% { opacity: 1 } 27% { opacity: 1 } 29% { opacity: 0 } 100% { opacity: 0 } }
+    .phone { transform-box: fill-box; transform-origin: center; animation: buzz 12s infinite; }
+    @keyframes buzz {
+      0%, 25%, 28.4%, 75%, 78.4%, 100% { transform: none }
+      25.6%, 26.8%, 75.6%, 76.8% { transform: translateX(-3px) rotate(-1deg) }
+      26.2%, 27.4%, 76.2%, 77.4% { transform: translateX(3px) rotate(1deg) }
+      28%, 78% { transform: translateX(-1.5px) }
+    }
+    .wave { opacity: 0; transform-box: fill-box; animation: wave 12s infinite; }
+    .wave.w2 { animation-delay: .25s; }
+    .wave.l { transform-origin: right center; }
+    .wave.r { transform-origin: left center; }
+    @keyframes wave {
+      0%, 1% { opacity: 0; transform: scale(.85) }
+      4% { opacity: 1 } 9% { opacity: 0; transform: scale(1.15) }
+      50%, 51% { opacity: 0; transform: scale(.85) }
+      54% { opacity: 1 } 59% { opacity: 0; transform: scale(1.15) }
+      100% { opacity: 0 }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .s, .phone, .wave { animation: none; }
+    }
+  </style>
+
+  <rect width="1000" height="280" rx="24" fill="#F6F8FA"/>
+
+  <!-- Rules, in order of priority -->
+  <line x1="110" y1="112" x2="590" y2="112" stroke="#E1E7ED" stroke-width="2"/>
+  <g fill="#E9EEF3">
+    <circle cx="110" cy="112" r="34"/>
+    <circle cx="270" cy="112" r="34"/>
+    <circle cx="430" cy="112" r="34"/>
+    <circle cx="590" cy="112" r="34"/>
+  </g>
+  <g fill="#8C9BA8">
+    <use href="#i-home"  transform="translate(94 96) scale(1.333)"/>
+    <use href="#i-work"  transform="translate(254 96) scale(1.333)"/>
+    <use href="#i-car"   transform="translate(414 96) scale(1.333)"/>
+    <use href="#i-sleep" transform="translate(574 96) scale(1.333)"/>
+  </g>
+
+  <!-- Active rule (Loud = blue, Vibrate = amber) -->
+  <g class="s s1">
+    <circle cx="110" cy="112" r="46" fill="#2B8BC4" fill-opacity=".12"/>
+    <circle cx="110" cy="112" r="34" fill="#2B8BC4"/>
+    <use href="#i-home" transform="translate(94 96) scale(1.333)" fill="#FFFFFF"/>
+  </g>
+  <g class="s s2">
+    <circle cx="270" cy="112" r="46" fill="#F0AE00" fill-opacity=".16"/>
+    <circle cx="270" cy="112" r="34" fill="#FFC233"/>
+    <use href="#i-work" transform="translate(254 96) scale(1.333)" fill="#3A2800"/>
+  </g>
+  <g class="s s3">
+    <circle cx="430" cy="112" r="46" fill="#2B8BC4" fill-opacity=".12"/>
+    <circle cx="430" cy="112" r="34" fill="#2B8BC4"/>
+    <use href="#i-car" transform="translate(414 96) scale(1.333)" fill="#FFFFFF"/>
+  </g>
+  <g class="s s4">
+    <circle cx="590" cy="112" r="46" fill="#F0AE00" fill-opacity=".16"/>
+    <circle cx="590" cy="112" r="34" fill="#FFC233"/>
+    <use href="#i-sleep" transform="translate(574 96) scale(1.333)" fill="#3A2800"/>
+  </g>
+
+  <g text-anchor="middle">
+    <g fill="#33414D" font-size="17" font-weight="600">
+      <text x="110" y="190">Home</text>
+      <text x="270" y="190">Work</text>
+      <text x="430" y="190">Car</text>
+      <text x="590" y="190">Night</text>
+    </g>
+    <g fill="#8C9BA8" font-size="14">
+      <text x="110" y="214">Wi-Fi</text>
+      <text x="270" y="214">Mon–Fri 8–17</text>
+      <text x="430" y="214">Bluetooth</text>
+      <text x="590" y="214">22–6:30</text>
+    </g>
+  </g>
+
+  <!-- Sound waves for Loud -->
+  <g fill="none" stroke="#2B8BC4" stroke-width="2.5" stroke-linecap="round">
+    <path class="wave l" d="M748,114 q-10,26 0,52"/>
+    <path class="wave l w2" d="M736,104 q-15,36 0,72"/>
+    <path class="wave r" d="M912,114 q10,26 0,52"/>
+    <path class="wave r w2" d="M924,104 q15,36 0,72"/>
+  </g>
+
+  <!-- Phone -->
+  <g class="phone">
+    <rect x="765" y="28" width="130" height="224" rx="24" fill="#FFFFFF" stroke="#CDD6DF" stroke-width="2"/>
+    <rect x="814" y="40" width="32" height="5" rx="2.5" fill="#E1E7ED"/>
+    <g class="s s1">
+      <rect x="775" y="70" width="110" height="160" fill="#FFFFFF"/>
+      <circle cx="830" cy="112" r="28" fill="#2B8BC4"/>
+      <use href="#i-loud" transform="translate(816 98) scale(1.1667)" fill="#FFFFFF"/>
+      <text x="830" y="176" fill="#1B2733" font-size="22" font-weight="700" text-anchor="middle">Loud</text>
+      <text x="830" y="200" fill="#8C9BA8" font-size="13" text-anchor="middle">Home</text>
+    </g>
+    <g class="s s2">
+      <rect x="775" y="70" width="110" height="160" fill="#FFFFFF"/>
+      <circle cx="830" cy="112" r="28" fill="#FFC233"/>
+      <use href="#i-vib" transform="translate(816 98) scale(1.1667)" fill="#3A2800"/>
+      <text x="830" y="176" fill="#1B2733" font-size="22" font-weight="700" text-anchor="middle">Vibrate</text>
+      <text x="830" y="200" fill="#8C9BA8" font-size="13" text-anchor="middle">Work</text>
+    </g>
+    <g class="s s3">
+      <rect x="775" y="70" width="110" height="160" fill="#FFFFFF"/>
+      <circle cx="830" cy="112" r="28" fill="#2B8BC4"/>
+      <use href="#i-loud" transform="translate(816 98) scale(1.1667)" fill="#FFFFFF"/>
+      <text x="830" y="176" fill="#1B2733" font-size="22" font-weight="700" text-anchor="middle">Loud</text>
+      <text x="830" y="200" fill="#8C9BA8" font-size="13" text-anchor="middle">Car</text>
+    </g>
+    <g class="s s4">
+      <rect x="775" y="70" width="110" height="160" fill="#FFFFFF"/>
+      <circle cx="830" cy="112" r="28" fill="#FFC233"/>
+      <use href="#i-vib" transform="translate(816 98) scale(1.1667)" fill="#3A2800"/>
+      <text x="830" y="176" fill="#1B2733" font-size="22" font-weight="700" text-anchor="middle">Vibrate</text>
+      <text x="830" y="200" fill="#8C9BA8" font-size="13" text-anchor="middle">Night</text>
+    </g>
+  </g>
+</svg>

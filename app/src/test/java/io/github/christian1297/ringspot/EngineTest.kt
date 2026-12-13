@@ -259,7 +259,7 @@ class EngineTest {
 
     @Test
     fun lowerRuleIsCoveredUntilTheHigherOneEnds() {
-        // Work is above home: home detected later does not win (first match, like a firewall).
+        // Work is above home: home detected later does not win (first match).
         var s = run(EngineState(), Event.FenceEntered(setOf("w")), loud).state
         val covered = run(s, Event.WifiConnected("HomeNet"), vibrate)
         assertEquals(Outcome.None, covered.outcome)

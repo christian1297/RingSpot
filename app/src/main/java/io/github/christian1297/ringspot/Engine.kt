@@ -7,7 +7,7 @@ package io.github.christian1297.ringspot
  * - A rule is active while one of its detections applies (Wi-Fi, geofence, Bluetooth, time window),
  *   or, with [Rule.matchAll], while all of them apply.
  * - Only transitions count: the rule that takes over sets its mode.
- * - Order decides, like firewall rules: the first active rule in the list wins. A rule below it
+ * - Order decides: the first active rule in the list wins. A rule below it
  *   has lower priority while the one above applies, and takes over when that one ends.
  * - When the last active rule ends, the setting "outside all rules" applies; "Nothing" (the
  *   default) leaves the mode alone.

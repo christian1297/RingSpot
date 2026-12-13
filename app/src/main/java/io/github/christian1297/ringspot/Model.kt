@@ -8,7 +8,7 @@ enum class RingMode { LOUD, VIBRATE }
 
 /**
  * What happens outside all rules, i.e. when the last active rule ends (SPEC 3.3: one setting at the
- * end of the rule chain, like the default policy of a firewall).
+ * end of the rule chain).
  */
 enum class OutsideAction {
     LOUD, VIBRATE, PREVIOUS, NOTHING

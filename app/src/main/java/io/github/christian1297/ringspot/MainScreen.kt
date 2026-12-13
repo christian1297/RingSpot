@@ -379,7 +379,7 @@ private fun afterwards(context: android.content.Context, rules: List<Rule>, acti
     else Texts.outside(context, outside)
 }
 
-/** Last, fixed entry of the rule chain (like the default policy of a firewall): applies when no rule does. */
+/** Last, fixed entry of the rule chain: applies when no rule does. */
 @Composable
 private fun OutsideCard(outside: OutsideAction, alignWithHandle: Boolean, modifier: Modifier, onClick: () -> Unit) {
     val context = LocalContext.current

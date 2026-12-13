@@ -167,7 +167,7 @@ verbundenen Bluetooth-Geräte und `modeBefore` (Modus vor der ersten Regel, für
 
 ### 3.2 Aktiv, Reihenfolge, Wechsel
 - Eine Regel ist **aktiv** nach ihrer Abfragelogik (2.6).
-- **Die Reihenfolge entscheidet** wie bei Firewall-Regeln: Von mehreren aktiven Regeln gilt die
+- **Die Reihenfolge entscheidet**: Von mehreren aktiven Regeln gilt die
   **oberste**. Die anderen sind **nachrangig** (Abzeichen) und lösen nichts aus.
 - Nur **Wechsel** der geltenden Regel schalten:
   - Eine Regel wird die geltende → ihr Modus wird gesetzt.
@@ -202,7 +202,7 @@ verbundenen Bluetooth-Geräte und `modeBefore` (Modus vor der ersten Regel, für
   „ (3)“ … an (8.2).
 
 ### 3.3 Außerhalb aller Regeln
-Eine feste letzte Karte in der Liste, wie die Default Policy einer Firewall (gestrichelt, kein Griff,
+Eine feste letzte Karte in der Liste (gestrichelt, kein Griff,
 kein Schalter, Antippen öffnet ein Auswahlblatt). Sie gilt, wenn die letzte aktive Regel endet.
 
 | Option | Wirkung |
