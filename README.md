@@ -44,6 +44,35 @@ changes, and it exits again right away.
   as a card with a button that fixes it.
 - CSV export and import, optional notifications, English and German.
 
+## How it works
+
+```mermaid
+flowchart LR
+    subgraph Android
+        W["Wi-Fi<br>connected or lost"]
+        G["Place<br>entered or left"]
+        B["Bluetooth device<br>connected or disconnected"]
+        T["Time window<br>starts or ends"]
+    end
+    W & G & B & T --> APP["<b>RingSpot</b><br><i>wakes up for a moment</i><br>checks the rules in order"]
+    APP --> R["Ringer mode<br><b>Loud</b> or <b>Vibrate</b>"]
+    APP --> H[History]
+
+    classDef ev fill:#E3F0FA,stroke:#2B8BC4,color:#0B2F47
+    classDef app fill:#2B8BC4,stroke:#0B5E8E,color:#FFFFFF
+    classDef out fill:#FFF3D6,stroke:#F0AE00,color:#3A2800
+    class W,G,B,T ev
+    class APP app
+    class R,H out
+    style Android fill:transparent,stroke:#8C9BA8,stroke-dasharray:4 4
+```
+
+RingSpot registers these events with Android once and then exits. Android cannot filter Wi-Fi
+networks or Bluetooth devices by name, so RingSpot also wakes up for other ones and stops right
+away. It runs only for a fraction of a second per event. When no rule is active, *Outside all rules*
+decides. How each detection works in detail is explained in the app under *Settings → How RingSpot
+works*.
+
 ## Battery and privacy
 
 - No background service, no wake locks, no polling. RingSpot only hooks into events Android handles
@@ -53,8 +82,6 @@ changes, and it exits again right away.
 - **No Internet permission.** Nothing leaves the phone: no telemetry, no analytics, no ads. Backups
   are off, so your Wi-Fi names and places do not end up in a cloud backup either.
 - The location is read only when you tap *Use current location* in the open app.
-
-How each detection works in detail is explained in the app under *Settings → How RingSpot works*.
 
 ## Permissions
 
